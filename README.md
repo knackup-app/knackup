@@ -14,7 +14,8 @@ and then add a new feature to KnackUp.
 |---|---|
 | [`learn/`](learn/) | Easy learning notes for every long video: the real story, the concept, the commands and the expected output |
 | [`learn/glossary.md`](learn/glossary.md) | Every Kubernetes term used in the videos, explained in simple words |
-| `app/` | The KnackUp app source code (coming soon: every new video adds a new feature) |
+| [`app/`](app/) | The KnackUp app source code (Next.js). Every new video adds a new feature |
+| [`docs/`](docs/) | Build guides: which tools we use and why, folder layout, frontend, CSS, backend, database, testing, deploy |
 
 ## Videos
 
