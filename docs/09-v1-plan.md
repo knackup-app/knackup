@@ -7,12 +7,12 @@ Every long video on the channel adds a new feature to the app, like a new buildi
 
 ## v1 = "Kubernetes Disaster Lab" (from video L01)
 
-| Screen | What the user does |
-|---|---|
-| Home | Sees their level, XP bar, daily streak and "Today's challenge" |
-| Learn map | 4 levels on a path. The next one unlocks when one is done |
-| Level | 1-minute story card -> a small game -> 3-question quiz -> XP reward |
-| Profile | XP, level and the badges earned |
+| Screen | Address | What the user does |
+|---|---|---|
+| City (home) | `/` | Sees the night city, the live mission pin, level, XP and streak. Taps START MISSION |
+| Missions | `/missions` | The mission log: cleared, live and locked missions with best scores |
+| Mission | `/mission/<id>` | Briefing -> play the game -> how it works (+ kubectl commands) -> 3 questions -> reward |
+| Profile | `/profile` | Rank title, XP bar, streaks, and one patch per fixed district |
 
 ### The 4 levels (same as the L01 video)
 | Level | Disaster | The small game | Concept learned |
@@ -26,11 +26,11 @@ There is no login. Progress is saved in the browser, and it works well on a phon
 
 ## Build order
 1. ~~Set up the project, tools, tests, Docker file and guides~~ (done 29 Nov 2026)
-2. Design the 4 screens with the design skills (look and feel, colours, logo placeholder)
-3. Progress system: XP, levels, streak (Zustand, saved in the browser)
-4. Lesson data for L01 (story, quiz questions) in `app/src/content/lessons/`
-5. Level 1 game (pod crash), then levels 2, 3 and 4
-6. Polish: animations, phone testing, design audit
+2. ~~Design the screens with the design skills~~ (done 29 Nov 2026: "Open World Map" look, see [04](04-css-design.md))
+3. ~~Progress system: XP, levels, streak (Zustand, saved in the browser)~~ (done)
+4. ~~Lesson data for L01 (story, quiz questions)~~ (done: `app/src/content/missions.ts`)
+5. ~~All 4 mission games~~ (done: crash a pod, roll back a bad update, drag the crowd, unplug a server)
+6. Polish: design review fixes, test on a real phone
 7. Docker image + run on kind (this ties into the videos)
 8. Go live on k3s + the knackup.app domain
 

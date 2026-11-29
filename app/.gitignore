@@ -43,3 +43,9 @@ next-env.d.ts
 # tests
 /playwright-report
 /test-results
+
+# design working files
+/.impeccable/mocks/
+/.impeccable/questions/
+/.impeccable/review/
+/.impeccable/seeds/
