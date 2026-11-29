@@ -1,6 +1,6 @@
 # KnackUp
 
-**Learn DevOps by building a real app, one video at a time.**
+**Learn DevOps step by step, by building a real app together.**
 
 KnackUp is a learning app that we build together on the YouTube channel **DevOps with Rajesh**.
 Every long video breaks something on purpose, shows how Kubernetes (and later other DevOps tools) fixes it,
@@ -14,7 +14,7 @@ and adds one more piece to KnackUp.
 |---|---|
 | [`learn/`](learn/) | Simple learning notes for every long video: the story, the idea, the commands, and what you should see |
 | [`learn/glossary.md`](learn/glossary.md) | Every Kubernetes word we use, explained in one or two plain lines |
-| `app/` | The KnackUp app code (coming soon, one feature per video) |
+| `app/` | The KnackUp app code (coming soon: every new video adds a new feature) |
 
 ## Videos so far
 
