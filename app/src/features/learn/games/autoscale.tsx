@@ -3,6 +3,7 @@
 import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { play } from "@/lib/sound";
 import { Goals, LiveLog, Pod, nextLogId, podName, type LogLine } from "./parts";
 
 const MIN = 2;
@@ -16,7 +17,9 @@ export function AutoscaleGame({ onComplete }: { onComplete: () => void }) {
   const [count, setCount] = useState(MIN);
   const [peak, setPeak] = useState(MIN);
   const [backDown, setBackDown] = useState(false);
-  const [log, setLog] = useState<LogLine[]>([{ id: nextLogId(), text: "hpa/knackup  cpu 10%/50%  min 2  max 10", tone: "ok" as const }]);
+  const [log, setLog] = useState<LogLine[]>([
+    { id: nextLogId(), text: "hpa/knackup  cpu 10%/50%  min 2  max 10", tone: "ok" as const },
+  ]);
   const cpu = Math.min(100, Math.round((crowd * 9) / count));
   const say = (text: string, tone?: "ok" | "bad" | "warn", plain = false) =>
     setLog((l) => [...l, { id: nextLogId(), text, tone, plain }]);
@@ -43,6 +46,7 @@ export function AutoscaleGame({ onComplete }: { onComplete: () => void }) {
         setCount(n);
         setPeak((p) => Math.max(p, n));
         say(`cpu ${c}% > 50%  scale up to ${n}`, "warn");
+        play("tap");
       } else if (c < 25 && n > MIN) {
         n -= 1;
         setCount(n);
@@ -61,16 +65,16 @@ export function AutoscaleGame({ onComplete }: { onComplete: () => void }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-block p-4 ring-1 ring-street">
-        <div className="flex items-baseline justify-between">
-          <p className="display text-[19px] font-extrabold tracking-wide uppercase">Rush Market</p>
-          <p className="tabular text-[13px] text-haze">
+      <div className="bg-block ring-street rounded-2xl p-4 ring-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <p className="display text-[18px] font-bold">Rush Market</p>
+          <p className="tabular text-haze text-[13px]">
             copies <b className="text-paper">{count}</b> / {MAX}
           </p>
         </div>
 
         <div className="mt-3">
-          <div className="flex items-center justify-between text-[12px] font-semibold tracking-wider text-haze uppercase">
+          <div className="text-haze flex items-center justify-between text-[12px] font-semibold tracking-wider uppercase">
             <span>Average CPU</span>
             <span
               className={cn(
@@ -81,7 +85,7 @@ export function AutoscaleGame({ onComplete }: { onComplete: () => void }) {
               {cpu}%
             </span>
           </div>
-          <div className="relative mt-1.5 h-3 overflow-hidden rounded-full bg-street" aria-hidden>
+          <div className="bg-street relative mt-1.5 h-3 overflow-hidden rounded-full" aria-hidden>
             <div
               className={cn(
                 "h-full rounded-full transition-[width,background-color] duration-500 ease-[var(--ease-out-expo)]",
@@ -89,9 +93,9 @@ export function AutoscaleGame({ onComplete }: { onComplete: () => void }) {
               )}
               style={{ width: `${cpu}%` }}
             />
-            <span className="absolute inset-y-0 left-1/2 w-0.5 bg-paper/70" />
+            <span className="bg-paper/70 absolute inset-y-0 left-1/2 w-0.5" />
           </div>
-          <p className="mt-1 text-right text-[11px] text-haze">line = 50% rule</p>
+          <p className="text-haze mt-1 text-right text-[11px]">line = 50% rule</p>
         </div>
 
         <div className="mt-3 flex min-h-[148px] flex-wrap content-start justify-center gap-2">
@@ -122,7 +126,10 @@ export function AutoscaleGame({ onComplete }: { onComplete: () => void }) {
       <LiveLog lines={log} />
       <Goals
         items={[
-          { label: `Push the crowd until ${PEAK_GOAL} copies run (best ${peak})`, done: peak >= PEAK_GOAL },
+          {
+            label: `Push the crowd until ${PEAK_GOAL} copies run (best ${peak})`,
+            done: peak >= PEAK_GOAL,
+          },
           { label: "Let the crowd leave and watch copies come down", done: backDown },
         ]}
       />

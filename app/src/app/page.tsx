@@ -1,4 +1,4 @@
-import { HomeScreen } from "@/features/map/home-screen";
+import { HomeScreen } from "@/features/home/home-screen";
 
 export default function Home() {
   return <HomeScreen />;

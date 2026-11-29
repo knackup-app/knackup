@@ -3,21 +3,37 @@
 @import "shadcn/tailwind.css";
 
 /*
-  KnackUp world: a city at night, broken in four places.
-  One theme on purpose: the game always plays at night (see docs/04-css-design.md).
+  KnackUp v2: "Kubernetes Harbor". Bright by default, dark mode on switch.
+  Token meaning (same in both themes):
+    night  = page background        block  = cards / surfaces
+    street = subtle fill, tracks    line   = borders
+    paper  = main text (and the "inverse" button fill)
+    ink    = text on paper, heal, danger, sea, coin fills
+    haze   = secondary text
+    sea / sand / leaf = the harbor world
+    heal = healthy / right, danger = failing / wrong, load = warning, coin = coins and XP
 */
+
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-night: var(--night);
   --color-block: var(--block);
   --color-street: var(--street);
+  --color-line: var(--line);
   --color-danger: var(--danger);
   --color-heal: var(--heal);
   --color-load: var(--load);
+  --color-coin: var(--coin);
+  --color-sea: var(--sea);
+  --color-sea-deep: var(--sea-deep);
+  --color-sand: var(--sand);
+  --color-leaf: var(--leaf);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-haze: var(--haze);
+  --color-brand: var(--brand);
 
   --color-background: var(--night);
   --color-foreground: var(--paper);
@@ -25,8 +41,8 @@
   --color-card-foreground: var(--paper);
   --color-popover: var(--block);
   --color-popover-foreground: var(--paper);
-  --color-primary: var(--paper);
-  --color-primary-foreground: var(--ink);
+  --color-primary: var(--brand);
+  --color-primary-foreground: #ffffff;
   --color-secondary: var(--street);
   --color-secondary-foreground: var(--paper);
   --color-muted: var(--street);
@@ -36,36 +52,66 @@
   --color-destructive: var(--danger);
   --color-border: var(--line);
   --color-input: var(--line);
-  --color-ring: var(--heal);
+  --color-ring: var(--brand);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-shoulders);
-  --font-heading: var(--font-shoulders);
+  --font-display: var(--font-fredoka);
+  --font-heading: var(--font-fredoka);
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 26px;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  --night: #0f1420;
-  --night-deep: #0a0e17;
-  --block: #1a2335;
-  --street: #23304a;
-  --line: #2e3d5c;
-  --danger: #ff3b6b;
-  --heal: #20e3b2;
+  --night: #eef3fa;
+  --block: #ffffff;
+  --street: #e3eaf4;
+  --line: #d3ddea;
+  --paper: #14213d;
+  --ink: #ffffff;
+  --ink-soft: #c9d6ff;
+  --haze: #56657f;
+  --brand: #1f6bff;
+  --danger: #e8395a;
+  --heal: #0fa47a;
+  --load: #d98a00;
+  --coin: #ffb31a;
+  --sea: #4cb8f5;
+  --sea-deep: #2a8fd6;
+  --sand: #f6d58e;
+  --leaf: #46c37b;
+  --card-shadow: 0 1px 2px rgba(20, 33, 61, 0.06), 0 8px 24px rgba(20, 33, 61, 0.08);
+  --lift-shadow: 0 2px 4px rgba(20, 33, 61, 0.08), 0 18px 40px rgba(20, 33, 61, 0.14);
+  --radius: 14px;
+  color-scheme: light;
+}
+
+.dark {
+  --night: #0c1322;
+  --block: #16203a;
+  --street: #22304f;
+  --line: #2c3b5e;
+  --paper: #eef2fb;
+  --ink: #0c1322;
+  --ink-soft: #3a4a70;
+  --haze: #9fb0cc;
+  --brand: #5b8cff;
+  --danger: #ff5577;
+  --heal: #2fe0a8;
   --load: #ffc23d;
-  --paper: #f7f3e8;
-  --ink: #0f1420;
-  --ink-soft: #4a5263;
-  --haze: #a3adc2;
-  --radius: 12px;
+  --coin: #ffc23d;
+  --sea: #123a66;
+  --sea-deep: #0d2b4d;
+  --sand: #c9a764;
+  --leaf: #2f8f5c;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --lift-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
@@ -79,19 +125,18 @@
     text-size-adjust: 100%;
   }
   body {
-    background: radial-gradient(ellipse 50% 90% at 50% 45%, #141b2c 0%, var(--night-deep) 100%) fixed;
+    background: var(--night);
     color: var(--paper);
-    font-feature-settings: "ss01";
     overscroll-behavior-y: none;
   }
   ::selection {
-    background: var(--heal);
-    color: var(--ink);
+    background: var(--brand);
+    color: #ffffff;
   }
   :focus-visible {
-    outline: 2px solid var(--heal);
+    outline: 3px solid var(--brand);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
   * {
     scrollbar-width: thin;
@@ -99,7 +144,7 @@
   }
   input,
   textarea {
-    caret-color: var(--heal);
+    caret-color: var(--brand);
   }
   a {
     text-underline-offset: 3px;
@@ -116,70 +161,116 @@
 
 @layer utilities {
   .display {
-    font-family: var(--font-shoulders), sans-serif;
-    letter-spacing: 0.01em;
+    font-family: var(--font-fredoka), sans-serif;
+    letter-spacing: -0.01em;
     text-wrap: balance;
+  }
+  .card {
+    background: var(--block);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--card-shadow);
+  }
+  /* The chunky "press me" button that learning games use: a solid edge that sinks on press. */
+  .btn-3d {
+    box-shadow: 0 4px 0 0 var(--edge, rgba(0, 0, 0, 0.22));
+    transition:
+      transform 90ms ease-out,
+      box-shadow 90ms ease-out;
+  }
+  .btn-3d:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 0 var(--edge, rgba(0, 0, 0, 0.22));
   }
 }
 
-/* Mission pin pulse. Off when the user asks for less motion. */
-@keyframes pin-pulse {
+/* Live mission node pulse, sea waves, ship bob, mascot blink. Off for reduced motion. */
+@keyframes node-pulse {
   0% {
-    transform: scale(0.6);
-    opacity: 0.7;
+    transform: scale(0.85);
+    opacity: 0.55;
   }
   100% {
-    transform: scale(2.4);
+    transform: scale(1.9);
     opacity: 0;
   }
 }
-.pin-pulse {
+.node-pulse {
   transform-box: fill-box;
   transform-origin: center;
-  animation: pin-pulse 1.8s var(--ease-out-expo) infinite;
+  animation: node-pulse 1.7s var(--ease-out-expo) infinite;
 }
-@keyframes window-flicker {
+@keyframes wave-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-40px);
+  }
+}
+.wave {
+  animation: wave-drift 6s linear infinite;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1.5deg);
+  }
+}
+.bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: bob 3.2s ease-in-out infinite;
+}
+@keyframes beam {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+.beam {
+  animation: beam 3s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.5s infinite;
+}
+@keyframes flicker {
   0%,
   100% {
     opacity: 1;
   }
-  45% {
-    opacity: 0.25;
-  }
-  55% {
-    opacity: 0.9;
+  50% {
+    opacity: 0.35;
   }
 }
 .flicker {
-  animation: window-flicker 2.6s steps(4) infinite;
-}
-
-/* Fog drifts slowly across the city. */
-@keyframes fog-drift {
-  from {
-    transform: translate(0, 0);
-  }
-  to {
-    transform: translate(-60px, 18px);
-  }
-}
-.fog-drift {
-  animation: fog-drift 38s ease-in-out infinite alternate;
-}
-
-/* Keyboard focus on a district: SVG groups draw no outline, so the plate shows it. */
-.district {
-  outline: none;
-}
-.district:focus-visible .district-plate {
-  stroke: var(--heal);
-  stroke-width: 3;
+  animation: flicker 1.4s steps(3) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pin-pulse,
-  .flicker,
-  .fog-drift {
+  .node-pulse,
+  .wave,
+  .bob,
+  .beam,
+  .blink,
+  .flicker {
     animation: none;
   }
 }

@@ -50,7 +50,12 @@ export function Pod({
           : { opacity: 1, scale: 1, x: 0 }
       }
       exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, filter: "blur(4px)" }}
-      transition={{ type: "spring", stiffness: 420, damping: 30, x: { type: "tween", duration: 0.4 } }}
+      transition={{
+        type: "spring",
+        stiffness: 420,
+        damping: 30,
+        x: { type: "tween", duration: 0.4 },
+      }}
       whileTap={onTap && !disabled ? { scale: 0.92 } : undefined}
       onClick={disabled ? undefined : onTap}
       disabled={onTap ? disabled : undefined}
@@ -69,7 +74,11 @@ export function Pod({
             className={cn(
               "rounded-[2px] bg-current",
               size === "sm" ? "size-2" : "size-3",
-              state === "crashed" || state === "unknown" ? (i % 3 === 1 ? "opacity-80" : "opacity-20") : "opacity-80",
+              state === "crashed" || state === "unknown"
+                ? i % 3 === 1
+                  ? "opacity-80"
+                  : "opacity-20"
+                : "opacity-80",
               state === "starting" && i > 4 && "opacity-20",
             )}
           />
@@ -91,7 +100,7 @@ export function LiveLog({ lines }: { lines: LogLine[] }) {
     <div
       role="log"
       aria-live="polite"
-      className="h-[104px] overflow-hidden rounded-xl bg-[#0a0e17] px-3 py-2.5 font-mono text-[11.5px] leading-[1.55] ring-1 ring-street"
+      className="ring-street h-[104px] overflow-hidden rounded-xl bg-[#0a0e17] px-3 py-2.5 font-mono text-[11.5px] leading-[1.55] ring-1"
     >
       <AnimatePresence initial={false}>
         {lines.slice(-5).map((l) => (
@@ -104,10 +113,10 @@ export function LiveLog({ lines }: { lines: LogLine[] }) {
             className={cn(
               "truncate",
               l.plain && "font-sans text-[12.5px]",
-              l.tone === "ok" && "text-heal",
-              l.tone === "bad" && "text-danger",
-              l.tone === "warn" && "text-load",
-              !l.tone && "text-haze",
+              l.tone === "ok" && "text-[#2fe0a8]",
+              l.tone === "bad" && "text-[#ff6b88]",
+              l.tone === "warn" && "text-[#ffc23d]",
+              !l.tone && "text-[#a9b8d2]",
             )}
           >
             {l.text}
@@ -128,12 +137,18 @@ export function Goals({ items }: { items: { label: string; done: boolean }[] }) 
             aria-hidden
             className={cn(
               "grid size-5 shrink-0 place-items-center rounded-full ring-2 transition-colors duration-300",
-              g.done ? "bg-heal ring-heal" : "ring-street",
+              g.done ? "bg-heal ring-heal" : "ring-line",
             )}
           >
             {g.done && (
-              <svg viewBox="0 0 12 12" className="size-3 text-ink">
-                <path d="M2.5 6.2l2.2 2.2 4.8-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <svg viewBox="0 0 12 12" className="text-ink size-3">
+                <path
+                  d="M2.5 6.2l2.2 2.2 4.8-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
               </svg>
             )}
           </span>

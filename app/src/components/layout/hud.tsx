@@ -1,60 +1,139 @@
 "use client";
 
-import { Flame } from "lucide-react";
+import { Flame, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 import { levelFromXp } from "@/features/progress/xp";
+import { play } from "@/lib/sound";
 import { useProgress } from "@/store/progress";
+import { useSettings } from "@/store/settings";
 import { cn } from "@/lib/utils";
 
-/** Top edge of the game: wordmark on the left, level, XP and streak on the right. */
-export function Hud({ className }: { className?: string }) {
-  const { xp, streak } = useProgress();
+/** A coin drawn in code (used in the top bar, rewards and the challenge). */
+export function Coin({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={cn("size-5 shrink-0", className)} aria-hidden>
+      <circle cx="12" cy="12" r="10" fill="#ffb31a" />
+      <circle cx="12" cy="12" r="7" fill="none" stroke="#e08e00" strokeWidth="1.6" />
+      <path
+        d="M10 8.5h4M10 12h4M10 15.5h4"
+        stroke="#e08e00"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6 9a7 7 0 0 1 4-4"
+        stroke="#fff2c4"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
+/** Level badge with a ring that fills as XP grows. */
+export function LevelRing({ size = 36 }: { size?: number }) {
+  const xp = useProgress((s) => s.xp);
   const { level, xpIntoLevel, xpForNextLevel } = levelFromXp(xp);
-  const pct = Math.round((xpIntoLevel / xpForNextLevel) * 100);
+  const pct = xpIntoLevel / xpForNextLevel;
+  const r = 15;
+  const c = 2 * Math.PI * r;
+  return (
+    <span className="relative grid place-items-center" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
+        <circle cx="18" cy="18" r={r} fill="none" stroke="var(--street)" strokeWidth="3.5" />
+        <circle
+          cx="18"
+          cy="18"
+          r={r}
+          fill="none"
+          stroke="var(--brand)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeDasharray={`${c * pct} ${c}`}
+          className="transition-[stroke-dasharray] duration-700"
+        />
+      </svg>
+      <span className="display text-[14px] font-bold">{level}</span>
+    </span>
+  );
+}
+
+/** Top bar: wordmark (phones), coins, streak, level, sound and theme switches. */
+export function Hud({ className }: { className?: string }) {
+  const { xp, streak, coins } = useProgress();
+  const { level, xpIntoLevel, xpForNextLevel } = levelFromXp(xp);
+  const sound = useSettings((s) => s.sound);
+  const setSound = useSettings((s) => s.setSound);
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
 
   return (
     <header
       className={cn(
-        "pointer-events-none flex items-start justify-between gap-3 px-4 pt-[max(14px,env(safe-area-inset-top))]",
+        "flex items-center justify-between gap-2 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2 lg:px-8",
         className,
       )}
     >
       <Link
         href="/"
-        className="display text-paper pointer-events-auto text-[26px] leading-none font-extrabold tracking-wide uppercase"
+        className="display flex items-center gap-1.5 text-[22px] font-bold tracking-tight lg:invisible"
       >
-        Knack<span className="text-heal">Up</span>
+        <span className="bg-brand grid size-8 place-items-center rounded-xl text-[17px] text-white">
+          K
+        </span>
+        <span className="hidden sm:inline">
+          Knack<span className="text-brand">Up</span>
+        </span>
       </Link>
 
-      <div className={cn("pointer-events-auto flex items-center gap-2")}>
-        <Link
-          href="/profile"
-          aria-label={`Level ${level}, ${xpIntoLevel} of ${xpForNextLevel} XP`}
-          className="bg-night/80 ring-street flex h-9 items-center gap-2 rounded-full py-1 pr-3 pl-1 shadow-[0_4px_16px_rgba(0,0,0,0.35)] ring-1 backdrop-blur-sm"
-        >
-          <span className="display bg-load text-ink grid size-7 place-items-center rounded-full text-[15px] font-extrabold">
-            {level}
-          </span>
-          <span className="tabular text-paper text-[12px] font-semibold">
-            {xpIntoLevel}/{xpForNextLevel}
-          </span>
-          <span className="bg-street relative h-1.5 w-10 overflow-hidden rounded-full">
-            <span
-              className="bg-load absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-[var(--ease-out-expo)]"
-              style={{ width: `${pct}%` }}
-            />
-          </span>
-        </Link>
+      <div className="flex items-center gap-1 sm:gap-1.5">
         <span
+          className="card tabular flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-bold"
+          aria-label={`${coins} coins`}
+        >
+          <Coin className="size-[18px]" />
+          {coins}
+        </span>
+        <span
+          className="card tabular flex h-9 items-center gap-1 rounded-full px-2.5 text-[14px] font-bold"
           aria-label={`${streak} day streak`}
-          className="tabular bg-night/80 ring-street flex h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold shadow-[0_4px_16px_rgba(0,0,0,0.35)] ring-1 backdrop-blur-sm"
         >
           <Flame
-            className={cn("size-4", streak > 0 ? "text-load" : "text-haze")}
-            strokeWidth={2.25}
+            className={cn(
+              "size-[18px]",
+              streak > 0 ? "fill-[#ff8a1f] text-[#ff5a1f]" : "text-haze",
+            )}
           />
           {streak}
         </span>
+        <Link
+          href="/profile"
+          className="card flex h-9 items-center rounded-full px-0.5"
+          aria-label={`Level ${level}, ${xpIntoLevel} of ${xpForNextLevel} XP`}
+        >
+          <LevelRing size={32} />
+        </Link>
+        <button
+          onClick={() => {
+            setSound(!sound);
+            if (!sound) setTimeout(() => play("tap"), 30);
+          }}
+          className="card text-haze hover:text-paper grid size-9 place-items-center rounded-full"
+          aria-label={sound ? "Turn sound off" : "Turn sound on"}
+          aria-pressed={sound}
+        >
+          {sound ? <Volume2 className="size-[18px]" /> : <VolumeX className="size-[18px]" />}
+        </button>
+        <button
+          onClick={() => setTheme(dark ? "light" : "dark")}
+          className="card text-haze hover:text-paper grid size-9 place-items-center rounded-full"
+          aria-label="Switch light or dark mode"
+        >
+          <Sun className="hidden size-[18px] dark:block" />
+          <Moon className="size-[18px] dark:hidden" />
+        </button>
       </div>
     </header>
   );

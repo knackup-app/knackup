@@ -1,36 +1,36 @@
 ---
 name: KnackUp
-description: Learn DevOps by playing. A city at night, broken in four places.
+description: Learn DevOps by playing. Sail Harbor Island, break Kubernetes on purpose, watch it heal.
 colors:
-  night: "#0f1420"
-  night-deep: "#0a0e17"
-  block: "#1a2335"
-  street: "#23304a"
-  line: "#2e3d5c"
-  danger: "#ff3b6b"
-  heal: "#20e3b2"
-  load: "#ffc23d"
-  paper: "#f7f3e8"
-  ink: "#0f1420"
-  ink-soft: "#4a5263"
-  haze: "#a3adc2"
-  window-lit: "#ffd98a"
+  brand: "#1f6bff"
+  heal: "#0fa47a"
+  danger: "#e8395a"
+  load: "#d98a00"
+  coin: "#ffb31a"
+  streak-flame: "#ff8a1f"
+  sea: "#4cb8f5"
+  sand: "#f6d58e"
+  leaf: "#46c37b"
+  page-bg: "#eef3fa"
+  surface: "#ffffff"
+  subtle: "#e3eaf4"
+  border: "#d3ddea"
+  text: "#14213d"
+  text-soft: "#56657f"
+  challenge-from: "#2a6bff"
+  challenge-to: "#7a4dff"
+  dark-page-bg: "#0c1322"
+  dark-surface: "#16203a"
 typography:
   display:
-    fontFamily: "Big Shoulders, sans-serif"
-    fontSize: "56px"
-    fontWeight: 900
-    lineHeight: 0.88
+    fontFamily: "Fredoka, sans-serif"
+    fontSize: "36px"
+    fontWeight: 700
+    lineHeight: 1.1
   headline:
-    fontFamily: "Big Shoulders, sans-serif"
-    fontSize: "38px"
-    fontWeight: 900
-    lineHeight: 0.95
-  title:
-    fontFamily: "Big Shoulders, sans-serif"
-    fontSize: "21px"
-    fontWeight: 800
-    letterSpacing: "0.05em"
+    fontFamily: "Fredoka, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
   body:
     fontFamily: "Geist, sans-serif"
     fontSize: "16px"
@@ -44,143 +44,91 @@ typography:
     fontFamily: "Geist Mono, monospace"
     fontSize: "12px"
 rounded:
-  sm: "4px"
-  md: "8px"
-  lg: "12px"
-  xl: "18px"
-  sheet: "22px"
+  sm: "6px"
+  md: "10px"
+  lg: "14px"
+  xl: "20px"
+  2xl: "26px"
 spacing:
-  gutter: "20px"
   tap: "44px"
   action: "56px"
 components:
-  button-primary-on-paper:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    typography: "{typography.title}"
-    rounded: "{rounded.lg}"
+  button-primary:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.surface}"
+    typography: "{typography.headline}"
+    rounded: "{rounded.2xl}"
     height: "{spacing.action}"
-  button-primary-on-night:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.title}"
-    rounded: "{rounded.lg}"
-    height: "{spacing.action}"
-  briefing-sheet:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sheet}"
-  panel:
-    backgroundColor: "{colors.block}"
-    textColor: "{colors.paper}"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
     rounded: "{rounded.xl}"
 ---
 
-# Design System: KnackUp
+# Design System: KnackUp (v2, "Kubernetes Harbor")
 
 ## Overview
 
-**Creative North Star: "The City at Night"**
+**Creative North Star: "Kubernetes Harbor"**
 
-KnackUp is a city at night that is broken in four places. Every disaster is a mission in its own district. Fixing it lifts the fog and lights the windows. The interface is the city plus a paper briefing sheet. It is dark, calm and full of small lights, and it gets loud only at the moments that earn it: a crash, a fix, a level up.
+Kubernetes means "helmsman", so the world is a harbor. Season 1 is an island. A winding dock road visits one stop per disaster and ends at a lighthouse. Ships carry containers (pods). Later seasons are islands waiting in the fog.
 
-The look is original. It copies no game's names, art or phrases. It is phone first, and it is always night.
+The style follows the big learning apps the user asked for: bright, friendly, rounded, chunky buttons, a mascot, sounds, coins, streaks and a daily challenge. It is bright by default with a dark mode switch. Everything is drawn in code (SVG), and no art is copied from any game.
 
 **Key Characteristics:**
-- An SVG night map as the ground, with fog over places not yet reached.
-- A paper sheet for briefings, set in tall signage letters.
-- One meaning per colour across the whole app.
-- Springy, physical motion, with one big reveal per mission.
+- An illustrated roadmap with level nodes: live nodes pulse, cleared nodes get a check, locked nodes show a lock.
+- Kubo the mascot (a round pod with a captain's cap and a ship's-wheel badge) talks in speech bubbles.
+- Every action has a sound (Web Audio, made in code), with soft music and a mute switch.
+- Rewards: XP, coins, a level ring, a streak flame, confetti on wins.
 
 ## Colors
 
-The palette is a dark navy ground with three signal colours that always mean the same thing.
-
 ### Primary
-- **Signal Red** (#ff3b6b): live disaster pins, crashed copies, wrong answers, mission progress.
-- **Heal Mint** (#20e3b2): healthy copies, cleared districts, right answers, focus rings.
-- **Load Amber** (#ffc23d): XP, CPU under load, warnings, the streak flame.
+- **Brand Blue** (#1f6bff): primary buttons, live node, progress, active nav.
+- **Heal Green** (#0fa47a): cleared, right answers, healthy pods.
+- **Alert Red** (#e8395a): crashes, wrong answers.
+- **Coin Gold** (#ffb31a) and **Streak Orange** (#ff8a1f): coins, the streak flame and calendar.
+
+### World
+- **Sea** (#4cb8f5), **Sand** (#f6d58e), **Leaf** (#46c37b): only inside the map.
 
 ### Neutral
-- **Night** (#0f1420): every screen's ground.
-- **Block / Street** (#1a2335 / #23304a): panels, city blocks, roads, inactive tracks.
-- **Paper** (#f7f3e8): the briefing sheet and primary buttons on night.
-- **Haze** (#a3adc2): secondary text on night.
+- **Page** (#eef3fa), **Surface** (#ffffff), **Subtle** (#e3eaf4), **Border** (#d3ddea), **Text** (#14213d), **Text soft** (#56657f).
+- Dark mode remaps the same tokens (page #0c1322, surface #16203a).
 
 ### Named Rules
-**The One Meaning Rule.** Green is healthy, amber is under load, red is failing, everywhere. Never use them for decoration.
+**The One Meaning Rule.** Green means healthy or right, red means failing or wrong, gold means coins or XP.
 
 ## Typography
 
-**Display Font:** Big Shoulders (city-signage letters)
-**Body Font:** Geist
-**Code Font:** Geist Mono, only for real kubectl lines and Kubernetes events
-
-### Hierarchy
-- **Display** (900, 56-72px, 0.85-0.9): mission titles, "Disaster fixed", rank names. Uppercase.
-- **Headline** (900, 34-44px): screen titles and concepts. Uppercase.
-- **Title** (800, 19-22px, tracked): button labels and panel names. Uppercase.
-- **Body** (400, 15-17px, 1.45): stories, explanations, quiz answers.
-- **Label** (600, 12-13px): metadata lines below titles, never above them.
-
-### Named Rules
-**The No-Eyebrow Rule.** Never put a small label above a heading. Metadata goes below the title.
+**Display:** Fredoka (rounded, friendly, game-like). **Body:** Geist. **Code:** Geist Mono, only for real kubectl lines.
 
 ## Layout
 
-- On phones, everything sits in one column up to 480px wide, with a 20px gutter.
-- The home map fills the screen, and the briefing sheet rises from the bottom with a 20px overlap.
-- On laptops (1024px and up), the map box keeps its 400:560 shape in the centre, the city keeps going past it on every side, and the briefing sheet floats at the bottom right (420px wide).
-- Tap targets are 44px or more. Primary actions are 56px tall.
+- On phones: a top bar (coins, streak, level ring, sound, theme), content, then a bottom nav (Home, Roadmap, Challenge, Profile).
+- On laptops: a left side menu and a 2-column home (roadmap left, challenge and week right).
+- Tap targets are 44px or more. Primary actions are 52-56px tall.
 
 ## Elevation & Depth
 
-Depth comes from layers in the city (ground, blocks, districts, fog, labels, pins) plus soft, offset shadows on floating paper.
-
-### Shadow Vocabulary
-- **Sheet** (`0 -12px 40px rgba(0,0,0,0.45)`): the briefing sheet over the map.
-- **Floating sheet** (`0 24px 60px rgba(0,0,0,0.55)`): the desktop briefing card.
-- **Chip** (`0 4px 16px rgba(0,0,0,0.35)`): HUD chips.
-- **Glow**: a blurred circle under live (red) and cleared (mint) pins only.
-
-## Shapes
-
-Shapes use soft rectangles: 12px for buttons, 18px for panels, 22px for the sheet. Pods are rounded tiles with a 3x3 window grid. District patches are shield shapes.
+Cards are white with soft layered shadows (`--card-shadow`). Primary buttons are "3D": a solid bottom edge (`--edge`) that sinks when pressed.
 
 ## Components
 
-### Buttons
-- **Primary:** a full-width, 56px bar with uppercase Big Shoulders text and an arrow on the right. It is ink on paper or paper on night. Pressed, it scales to 0.98.
-- **Disabled:** a street-coloured fill, haze text and no arrow. The label says what is missing ("Finish the goals to continue").
-
-### Pod (signature)
-- A rounded tile with a 3x3 window grid and its state underneath.
-- It is mint when running, amber when starting, red (with a shake) when crashed, and grey when unknown.
-- It springs in and blurs out.
-
-### Live log
-- A dark terminal panel that shows the last 5 lines.
-- Real kubectl or event lines are in mono. Plain-English notes are in sans.
-
-### City map (signature)
-- Districts have name bands, lit windows, pins (red pulse = live, mint check = cleared, lock = locked) and fog with a cool blue-grey veil.
-- **Reveal:** when a district is cleared, the fog hole grows, the windows light up one by one outward from the pin, and the "District restored" banner lands after the windows finish while the other districts dim.
-
-### Navigation
-- A bottom nav with City, Missions and Profile, using an icon and an uppercase label.
-- The active item is mint on night, or ink on paper.
+- **Map node:** a 50px circle with a coloured ring, a glyph, a name flag above, and a soft ground shadow.
+- **Kubo bubble:** a mascot plus a card bubble. The text animates in when it changes.
+- **Challenge card:** a blue-to-violet gradient card, a countdown chip and a white 3D button.
+- **Quiz option:** a lettered, chunky option. Green when right, red with a shake when wrong.
+- **Live log:** a dark terminal in both themes, with real kubectl lines in mono and plain-English notes in sans.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep one meaning per colour (mint, amber, red).
-- **Do** give every mission one orchestrated moment, not scattered effects.
-- **Do** make every motion instant when "reduce motion" is on.
-- **Do** write labels in plain English that a fresher understands.
+- **Do** give every action feedback: a sound, a motion and a word from Kubo.
+- **Do** keep reduced motion working (all loops stop, confetti is off).
+- **Do** show real progress only: no fake players, no fake leaderboard.
 
 ### Don't:
-- **Don't** put kickers or eyebrows above headings.
-- **Don't** use the big-number-plus-small-label "hero metric" layout. Put numbers in sentences.
-- **Don't** use mono for anything that is not real command output.
-- **Don't** use grid-line backgrounds outside the map, gradient text, or glass for decoration.
 - **Don't** copy names, art or phrases from existing games.
+- **Don't** put a small label above a heading.
+- **Don't** use mono for anything other than command output.

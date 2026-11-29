@@ -22,7 +22,7 @@ async function Mission({ params }: { params: PageProps<"/mission/[id]">["params"
 
 export default function MissionPage({ params }: PageProps<"/mission/[id]">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-night" aria-busy="true" />}>
+    <Suspense fallback={<div className="bg-night min-h-dvh" aria-busy="true" />}>
       <Mission params={params} />
     </Suspense>
   );

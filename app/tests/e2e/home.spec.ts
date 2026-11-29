@@ -1,10 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("home shows the city and the first live mission", async ({ page }) => {
+test("home shows the roadmap and the first live mission", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /knackup/i }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /season 1: harbor island/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /the app crashes/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /start mission/i })).toBeVisible();
+});
+
+test("daily challenge starts with a timer", async ({ page }) => {
+  await page.goto("/challenge");
+  await page.getByRole("button", { name: /start the challenge/i }).click();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(3);
 });
 
 test("mission 1 can be played to the end", async ({ page }) => {

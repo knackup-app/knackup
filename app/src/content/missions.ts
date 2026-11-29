@@ -41,8 +41,7 @@ export const missions: Mission[] = [
     hook: "One copy of the app keeps dying. Nobody is awake to restart it.",
     story:
       "Boeing 787 planes had a counter that filled up after 248 days switched on, and that could cut the power. For years the fix was a person remembering to restart the plane before day 248.",
-    problem:
-      "Software crashes. If a person must notice and restart it, users wait, maybe at 2 AM.",
+    problem: "Software crashes. If a person must notice and restart it, users wait, maybe at 2 AM.",
     fix: [
       "You tell Kubernetes once: run 3 copies.",
       "One copy dies, so only 2 are left.",
@@ -137,7 +136,8 @@ export const missions: Mission[] = [
     hook: "Everyone clicks at 10 AM. Open more counters before the queue explodes.",
     story:
       "In the 2019 World Cup, India vs New Zealand, about 25.3 million people watched live on Hotstar at the same time. Tatkal booking at 10 AM feels the same: fine at 9:59, then everyone clicks.",
-    problem: "Each copy can handle only so many users. With a fixed number of copies, extra users wait or fail.",
+    problem:
+      "Each copy can handle only so many users. With a fixed number of copies, extra users wait or fail.",
     fix: [
       "Think of supermarket billing counters: a long queue opens more counters.",
       "The autoscaler (HPA) watches CPU. Over 50 percent means add copies.",
@@ -159,21 +159,13 @@ export const missions: Mission[] = [
       },
       {
         question: "The crowd leaves. What happens to the extra copies?",
-        options: [
-          "They stay forever",
-          "They come back down to the minimum",
-          "The app restarts",
-        ],
+        options: ["They stay forever", "They come back down to the minimum", "The app restarts"],
         answer: 1,
         why: "After the load drops, the autoscaler scales back down (to 2 in our lab).",
       },
       {
         question: "HPA stands for...",
-        options: [
-          "High Power App",
-          "Horizontal Pod Autoscaler",
-          "Host Port Adapter",
-        ],
+        options: ["High Power App", "Horizontal Pod Autoscaler", "Host Port Adapter"],
         answer: 1,
         why: "Horizontal means more copies side by side, not a bigger single copy.",
       },
@@ -217,11 +209,7 @@ export const missions: Mission[] = [
       },
       {
         question: "Why does Kubernetes wait before moving the copies?",
-        options: [
-          "To save power",
-          "It might be a short network blip",
-          "It needs your permission",
-        ],
+        options: ["To save power", "It might be a short network blip", "It needs your permission"],
         answer: 1,
         why: "A short blip should not move everything. By default it waits 5 minutes.",
       },

@@ -4,6 +4,7 @@ import { Power } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { play } from "@/lib/sound";
 import { Goals, LiveLog, Pod, nextLogId, podName, type LogLine, type PodState } from "./parts";
 
 type NodeName = "worker1" | "worker2" | "worker3";
@@ -24,7 +25,14 @@ export function NodeFailGame({ onComplete }: { onComplete: () => void }) {
   const [down, setDown] = useState<NodeName | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
   const [wait, setWait] = useState(WAIT_SECONDS);
-  const [log, setLog] = useState<LogLine[]>([{ id: nextLogId(), text: "3 servers ready, 4 copies running", tone: "ok" as const, plain: true }]);
+  const [log, setLog] = useState<LogLine[]>([
+    {
+      id: nextLogId(),
+      text: "3 servers ready, 4 copies running",
+      tone: "ok" as const,
+      plain: true,
+    },
+  ]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const say = (text: string, tone?: "ok" | "bad" | "warn", plain = false) =>
     setLog((l) => [...l, { id: nextLogId(), text, tone, plain }]);
@@ -41,6 +49,7 @@ export function NodeFailGame({ onComplete }: { onComplete: () => void }) {
     setPods((ps) => ps.map((p) => (p.node === node ? { ...p, state: "unknown" } : p)));
     say(`docker stop l01-${node}`, "warn");
     say(`node ${node}   NotReady`, "bad");
+    play("crash");
     let left = WAIT_SECONDS;
     // 30 seconds in the lab, shown here at 10x speed.
     timer.current = setInterval(() => {
@@ -56,6 +65,7 @@ export function NodeFailGame({ onComplete }: { onComplete: () => void }) {
           );
         });
         say("Scheduler moved the lost copies to healthy servers.", "ok", true);
+        play("heal");
         setPhase("moved");
       }
     }, 300);
@@ -76,7 +86,9 @@ export function NodeFailGame({ onComplete }: { onComplete: () => void }) {
                 )}
               >
                 <div className="flex items-center justify-between px-1">
-                  <span className="display text-[15px] font-extrabold tracking-wide uppercase">{n}</span>
+                  <span className="display text-[15px] font-extrabold tracking-wide uppercase">
+                    {n}
+                  </span>
                   <span
                     className={cn(
                       "size-2 rounded-full",
@@ -85,7 +97,12 @@ export function NodeFailGame({ onComplete }: { onComplete: () => void }) {
                     aria-hidden
                   />
                 </div>
-                <p className={cn("px-1 text-[11px] font-semibold uppercase", off ? "text-danger" : "text-haze")}>
+                <p
+                  className={cn(
+                    "px-1 text-[11px] font-semibold uppercase",
+                    off ? "text-danger" : "text-haze",
+                  )}
+                >
                   {off ? "NotReady" : "Ready"}
                 </p>
                 <div className="mt-2 flex flex-1 flex-col items-center gap-2">
@@ -114,9 +131,9 @@ export function NodeFailGame({ onComplete }: { onComplete: () => void }) {
       </LayoutGroup>
 
       {phase === "notready" && (
-        <div className="rounded-xl bg-load/10 px-4 py-3 text-[13px] text-load" role="status">
-          Kubernetes waits in case it is a short blip:{" "}
-          <b className="tabular">{wait} s</b> left (sped up 10 times here).
+        <div className="bg-load/10 text-load rounded-xl px-4 py-3 text-[13px]" role="status">
+          Kubernetes waits in case it is a short blip: <b className="tabular">{wait} s</b> left
+          (sped up 10 times here).
         </div>
       )}
 

@@ -7,71 +7,116 @@ import { nextStreak } from "@/features/progress/streak";
 
 type MissionRecord = { cleared: boolean; bestScore: number; plays: number };
 
+export const CHALLENGE_COINS_PER_ANSWER = 10;
+export const CHALLENGE_XP_PER_ANSWER = 10;
+export const MISSION_COINS = 30;
+
+export function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 type ProgressState = {
   hydrated: boolean;
   xp: number;
+  coins: number;
   streak: number;
   bestStreak: number;
   lastPlayed: string | null;
+  /** XP earned per day (YYYY-MM-DD), for the calendar and "you vs last week". */
+  xpByDay: Record<string, number>;
   records: Partial<Record<MissionId, MissionRecord>>;
-  /** Set when a mission was just cleared, so the map plays the fog-lift once. */
+  lastChallenge: string | null;
+  challengeBest: number;
+  /** Set when a mission was just cleared, so the roadmap plays its unlock once. */
   justCleared: MissionId | null;
-  completeMission: (id: MissionId, correct: number) => number;
+  completeMission: (id: MissionId, correct: number) => { xp: number; coins: number };
+  completeChallenge: (correct: number) => { xp: number; coins: number };
   consumeJustCleared: () => void;
   reset: () => void;
 };
 
 const empty = {
   xp: 0,
+  coins: 0,
   streak: 0,
   bestStreak: 0,
   lastPlayed: null,
+  xpByDay: {},
   records: {},
+  lastChallenge: null,
+  challengeBest: 0,
   justCleared: null,
 };
 
 export const useProgress = create<ProgressState>()(
   persist(
-    (set, get) => ({
-      hydrated: false,
-      ...empty,
-      completeMission: (id, correct) => {
-        const prev = get().records[id];
-        const firstClear = !prev?.cleared;
-        const earned = firstClear ? MISSION_XP + correct * ANSWER_XP : REPLAY_XP;
-        const today = new Date().toISOString().slice(0, 10);
-        const streak = nextStreak(get().lastPlayed, get().streak, today);
+    (set, get) => {
+      /** Adds XP and coins for today and moves the streak forward. */
+      function award(xp: number, coins: number, extra: Partial<ProgressState> = {}) {
+        const day = today();
+        const streak = nextStreak(get().lastPlayed, get().streak, day);
         set((s) => ({
-          xp: s.xp + earned,
+          xp: s.xp + xp,
+          coins: s.coins + coins,
           streak,
           bestStreak: Math.max(s.bestStreak, streak),
-          lastPlayed: today,
-          justCleared: firstClear ? id : null,
-          records: {
-            ...s.records,
-            [id]: {
-              cleared: true,
-              bestScore: Math.max(prev?.bestScore ?? 0, correct),
-              plays: (prev?.plays ?? 0) + 1,
-            },
-          },
+          lastPlayed: day,
+          xpByDay: { ...s.xpByDay, [day]: (s.xpByDay[day] ?? 0) + xp },
+          ...extra,
         }));
-        return earned;
-      },
-      consumeJustCleared: () => set({ justCleared: null }),
-      reset: () => set({ ...empty }),
-    }),
+      }
+
+      return {
+        hydrated: false,
+        ...empty,
+        completeMission: (id, correct) => {
+          const prev = get().records[id];
+          const firstClear = !prev?.cleared;
+          const xp = firstClear ? MISSION_XP + correct * ANSWER_XP : REPLAY_XP;
+          const coins = firstClear ? MISSION_COINS + correct * 5 : 5;
+          award(xp, coins, {
+            justCleared: firstClear ? id : null,
+            records: {
+              ...get().records,
+              [id]: {
+                cleared: true,
+                bestScore: Math.max(prev?.bestScore ?? 0, correct),
+                plays: (prev?.plays ?? 0) + 1,
+              },
+            },
+          });
+          return { xp, coins };
+        },
+        completeChallenge: (correct) => {
+          const xp = correct * CHALLENGE_XP_PER_ANSWER;
+          const coins = correct * CHALLENGE_COINS_PER_ANSWER;
+          award(xp, coins, {
+            lastChallenge: today(),
+            challengeBest: Math.max(get().challengeBest, correct),
+          });
+          return { xp, coins };
+        },
+        consumeJustCleared: () => set({ justCleared: null }),
+        reset: () => set({ ...empty }),
+      };
+    },
     {
       name: "knackup-progress",
-      version: 1,
+      version: 2,
       skipHydration: true,
-      partialize: ({ xp, streak, bestStreak, lastPlayed, records, justCleared }) => ({
-        xp,
-        streak,
-        bestStreak,
-        lastPlayed,
-        records,
-        justCleared,
+      migrate: (old) => ({ ...empty, ...(old as object) }),
+      partialize: (s) => ({
+        xp: s.xp,
+        coins: s.coins,
+        streak: s.streak,
+        bestStreak: s.bestStreak,
+        lastPlayed: s.lastPlayed,
+        xpByDay: s.xpByDay,
+        records: s.records,
+        lastChallenge: s.lastChallenge,
+        challengeBest: s.challengeBest,
+        justCleared: s.justCleared,
       }),
       onRehydrateStorage: () => () => useProgress.setState({ hydrated: true }),
     },
@@ -81,7 +126,9 @@ export const useProgress = create<ProgressState>()(
 export type MissionStatus = "cleared" | "live" | "locked";
 
 /** Missions unlock in order: the first not-cleared one is live, the rest are locked. */
-export function missionStatuses(records: ProgressState["records"]): Record<MissionId, MissionStatus> {
+export function missionStatuses(
+  records: ProgressState["records"],
+): Record<MissionId, MissionStatus> {
   let liveGiven = false;
   const out = {} as Record<MissionId, MissionStatus>;
   for (const m of missions) {
@@ -92,4 +139,19 @@ export function missionStatuses(records: ProgressState["records"]): Record<Missi
     } else out[m.id] = "locked";
   }
   return out;
+}
+
+/** XP in the 7 days ending today, and in the 7 days before that. */
+export function weekCompare(xpByDay: Record<string, number>) {
+  const sum = (from: number, to: number) => {
+    let total = 0;
+    for (let i = from; i < to; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      total += xpByDay[key] ?? 0;
+    }
+    return total;
+  };
+  return { thisWeek: sum(0, 7), lastWeek: sum(7, 14) };
 }
