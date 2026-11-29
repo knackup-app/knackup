@@ -1,8 +1,8 @@
-# Glossary · every word in plain English
+# Glossary: Kubernetes terms in simple words
 
-Words are added as each video uses them. The video where a word first appears is in brackets.
+New terms are added with every video. The video in which a term first appears is shown in brackets.
 
-| Word | Plain meaning |
+| Term | Meaning |
 |---|---|
 | **Server / Node** (L01) | One computer that runs your app. In Kubernetes a server is called a node. |
 | **Cluster** (L01) | A group of servers working together as one team. |

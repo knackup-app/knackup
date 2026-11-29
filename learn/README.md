@@ -1,9 +1,9 @@
 # Learning notes
 
-One folder per long video. Each one has the story, the idea in plain words, copy-paste commands and what you should see.
+Each long video has its own folder with the real story, the concept explained in simple words, ready-to-use commands and the expected output.
 
 | Video | Notes |
 |---|---|
 | L01 · 4 real disasters | [L01-kubernetes-4-disasters](L01-kubernetes-4-disasters/) |
 
-New words: [glossary.md](glossary.md)
+Kubernetes terms: [glossary.md](glossary.md)

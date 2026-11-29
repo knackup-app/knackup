@@ -1,8 +1,8 @@
-# L01 · All commands on one page
+# L01: All commands in one place
 
-Everything runs on your own laptop. Nothing here costs money.
+Everything runs on your own laptop at no cost.
 
-## 0. Install once
+## 0. One-time installation
 
 | Tool | What it does | Windows install |
 |---|---|---|
@@ -79,9 +79,9 @@ kubectl get nodes
 kind delete cluster --name l01
 ```
 
-## If something does not work
+## Troubleshooting
 
-| You see | Try this |
+| Problem | Solution |
 |---|---|
 | `kubectl top pods` says metrics not available | Wait 1 minute after installing metrics-server, then try again |
 | HPA shows `<unknown>/50%` | metrics-server is not ready yet, or the patch command was skipped |

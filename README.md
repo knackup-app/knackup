@@ -2,39 +2,40 @@
 
 **Learn DevOps step by step, by building a real app together.**
 
-KnackUp is a learning app that we build together on the YouTube channel **DevOps with Rajesh**.
-Every long video breaks something on purpose, shows how Kubernetes (and later other DevOps tools) fixes it,
-and adds one more piece to KnackUp.
+KnackUp is a learning app that we are building together on the YouTube channel **DevOps with Rajesh**.
+In every long video, we create a real problem in a live lab, show how Kubernetes solves it,
+and then add a new feature to KnackUp.
 
 > Build with me, learn with me, grow with me.
 
-## What is in this repo
+## What you will find here
 
-| Folder | What you find |
+| Folder | Contents |
 |---|---|
-| [`learn/`](learn/) | Simple learning notes for every long video: the story, the idea, the commands, and what you should see |
-| [`learn/glossary.md`](learn/glossary.md) | Every Kubernetes word we use, explained in one or two plain lines |
-| `app/` | The KnackUp app code (coming soon: every new video adds a new feature) |
+| [`learn/`](learn/) | Easy learning notes for every long video: the real story, the concept, the commands and the expected output |
+| [`learn/glossary.md`](learn/glossary.md) | Every Kubernetes term used in the videos, explained in simple words |
+| `app/` | The KnackUp app source code (coming soon: every new video adds a new feature) |
 
-## Videos so far
+## Videos
 
-| # | Video | Learning notes | You learn |
+| No. | Video | Learning notes | Topics |
 |---|---|---|---|
-| L01 | 4 real disasters, and how Kubernetes fixes each one | [learn/L01-kubernetes-4-disasters](learn/L01-kubernetes-4-disasters/) | Self-healing, rolling update + rollback, autoscaling, moving work off a dead server |
+| L01 | 4 real disasters, and how Kubernetes fixes each one | [learn/L01-kubernetes-4-disasters](learn/L01-kubernetes-4-disasters/) | Self-healing, rolling update and rollback, autoscaling, recovery from a server failure |
 
-## How to use the notes
+## How to learn with these notes
 
-1. Watch the video once, just for the story.
-2. Open the notes for that video and read the **"In one line"** box for each part.
-3. Run the lab on your own laptop. Every command is copy-paste ready.
-4. Break something yourself, and watch Kubernetes fix it.
+1. Watch the video once to understand the story.
+2. Open the notes for that video and read the **"In one line"** summary of each part.
+3. Run the lab on your own laptop. Every command can be copied and pasted directly.
+4. Create the same problem yourself and watch Kubernetes fix it.
 
-You only need a laptop with **Docker Desktop**. Everything runs locally and costs nothing.
+All you need is a laptop with **Docker Desktop**. Everything runs on your own machine and costs nothing.
 
-## Questions or ideas
+## Questions and suggestions
 
-Open an issue in this repo, or leave a comment on the video.
+Please open an issue in this repository, or leave a comment on the video.
 
 ## License
 
-Code: MIT (see [LICENSE](LICENSE)). Learning notes: free to read and share, please link back to this repo.
+The code is released under the MIT License (see [LICENSE](LICENSE)).
+The learning notes are free to read and share. Please add a link back to this repository when you share them.
