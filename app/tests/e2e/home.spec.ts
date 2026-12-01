@@ -15,13 +15,26 @@ test("daily challenge starts with a timer", async ({ page }) => {
 });
 
 test("mission 1 can be played to the end", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto("/mission/crash");
-  await page.getByRole("button", { name: /play the disaster/i }).click();
+  await page.getByRole("button", { name: /see it in the backend/i }).click();
+  // Walk through the captain's backend story: actions, predictions and Next.
+  const tryIt = page.getByRole("button", { name: /now you try it/i });
+  for (let s = 0; s < 15 && !(await tryIt.isVisible()); s++) {
+    const doIt = page.getByRole("button", { name: /do it for me/i });
+    if (await doIt.isVisible()) {
+      await doIt.click();
+      continue;
+    }
+    const predict = page.getByRole("radio").first();
+    if ((await predict.isVisible()) && (await predict.isEnabled())) await predict.click();
+    await page.getByRole("button", { name: /^next/i }).click();
+  }
+  await tryIt.click();
   for (let i = 0; i < 3; i++) {
     await page.locator('button[aria-label^="Crash"]:not([disabled])').first().click();
     await page.waitForTimeout(2600);
   }
-  await page.getByRole("button", { name: /see how it works/i }).click();
   await page.getByRole("button", { name: /take the 3 questions/i }).click();
   for (let q = 0; q < 3; q++) {
     await page.getByRole("radio").first().click();

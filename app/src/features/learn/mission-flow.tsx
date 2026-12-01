@@ -1,12 +1,10 @@
 "use client";
 
-import { ArrowRight, Copy, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
 import type { Mission } from "@/content/missions";
-import { KuboSays } from "@/components/mascot";
 import { celebrate } from "@/lib/celebrate";
 import { play } from "@/lib/sound";
 import { useProgress } from "@/store/progress";
@@ -15,10 +13,11 @@ import { AutoscaleGame } from "./games/autoscale";
 import { NodeFailGame } from "./games/node-fail";
 import { RollbackGame } from "./games/rollback";
 import { SelfHealGame } from "./games/self-heal";
+import { StoryPlayer } from "@/features/story/story-player";
 import { Quiz } from "./quiz";
 import { MissionResult } from "./result";
 
-const steps = ["brief", "play", "learn", "quiz", "done"] as const;
+const steps = ["brief", "story", "play", "quiz", "done"] as const;
 type Step = (typeof steps)[number];
 
 const games = {
@@ -27,8 +26,6 @@ const games = {
   rush: AutoscaleGame,
   "server-down": NodeFailGame,
 };
-
-const REPO = "https://github.com/knackup-app/knackup/tree/main/learn/L01-kubernetes-4-disasters";
 
 export function MissionFlow({ mission }: { mission: Mission }) {
   const [step, setStep] = useState<Step>("brief");
@@ -93,86 +90,57 @@ export function MissionFlow({ mission }: { mission: Mission }) {
         >
           {step === "brief" && (
             <>
-              <h1 className="display text-[44px] leading-[0.95] font-bold">{mission.title}</h1>
-              <p className="tabular text-haze mt-1.5 text-[14px] font-semibold">
-                {mission.district} · Stop {mission.number} of 4 · {mission.concept}
-              </p>
-              <KuboSays mood="think" size={56} className="mt-4">
-                {mission.hook}
-              </KuboSays>
-              <div className="card mt-4 p-4">
-                <p className="text-brand text-[13px] font-bold">True story</p>
-                <p className="mt-1 text-[16px] leading-relaxed">{mission.story}</p>
+              {/* Incident report: the real situation, before any theory */}
+              <motion.div
+                initial={reduce ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.4, ease: [0.7, 0, 0.2, 1] }}
+                style={{ originX: 0 }}
+                className="game flex h-8 items-center gap-2 overflow-hidden rounded bg-[repeating-linear-gradient(135deg,#ff5577_0_14px,#3a1018_14px_28px)] px-2"
+              >
+                <span className="rounded bg-[#0b0e14] px-2 text-[14px] font-extrabold text-[#ff7a8a] uppercase italic">
+                  Incident · Stop {mission.number} · {mission.district}
+                </span>
+              </motion.div>
+              <h1 className="game mt-4 text-[46px] leading-[0.92] font-extrabold uppercase italic">
+                {mission.title}
+              </h1>
+              <div className="mt-4 rounded-xl bg-[#0e1420] p-4 text-white ring-1 ring-white/10">
+                <span className="game -skew-x-6 rounded bg-[#ff5577] px-2 py-0.5 text-[14px] font-extrabold uppercase italic">
+                  Crew radio
+                </span>
+                <p className="mt-2 text-[17px] leading-snug font-medium">{mission.hook}</p>
               </div>
-              <p className="bg-danger/10 text-paper ring-danger/40 mt-4 rounded-xl px-4 py-3 text-[15px] leading-snug ring-1">
-                <b className="text-danger">The problem: </b>
+              <div className="mt-3 rounded-xl bg-[#0e1420] p-4 text-white ring-1 ring-[#ffc23d]/30">
+                <p className="game text-[15px] font-extrabold text-[#ffc23d] uppercase italic">
+                  It happened for real
+                </p>
+                <p className="mt-1 text-[15px] leading-relaxed text-white/85">{mission.story}</p>
+              </div>
+              <p className="mt-3 rounded-xl bg-[#3a1018]/70 px-4 py-3 text-[15px] leading-snug text-white ring-1 ring-[#ff5577]/50">
+                <b className="text-[#ff7a8a]">Why it hurts: </b>
                 {mission.problem}
               </p>
               <div className="flex-1" />
-              <PrimaryButton onClick={() => go("play")}>Play the disaster</PrimaryButton>
+              <PrimaryButton onClick={() => go("story")}>See it in the backend</PrimaryButton>
             </>
           )}
+
+          {step === "story" && <StoryPlayer mission={mission} onDone={() => go("play")} />}
 
           {step === "play" && (
             <>
-              <h1 className="display text-[34px] leading-tight font-bold">{mission.playTitle}</h1>
-              <p className="text-haze mt-2 mb-5 text-[15px]">{mission.hook}</p>
+              <h1 className="game text-[34px] leading-none font-extrabold uppercase italic">
+                Your turn: {mission.playTitle}
+              </h1>
+              <p className="text-haze mt-2 mb-5 text-[15px]">
+                You saw the captain fix it. Now run it yourself.
+              </p>
               <Game onComplete={markPlayed} />
               <div className="min-h-6 flex-1" />
-              <PrimaryButton onClick={() => go("learn")} disabled={!played}>
-                {played ? "See how it works" : "Finish the goals to continue"}
+              <PrimaryButton onClick={() => go("quiz")} disabled={!played}>
+                {played ? "Take the 3 questions" : "Finish the goals to continue"}
               </PrimaryButton>
-            </>
-          )}
-
-          {step === "learn" && (
-            <>
-              <h1 className="display text-[36px] leading-tight font-bold">
-                How Kubernetes fixed it
-              </h1>
-              <p className="text-brand mt-1 text-[15px] font-semibold">{mission.concept}</p>
-              <ol className="mt-5 space-y-3">
-                {mission.fix.map((line, i) => (
-                  <li key={line} className="flex gap-3 text-[16px] leading-snug">
-                    <span className="display tabular bg-brand grid size-7 shrink-0 place-items-center rounded-full text-[15px] font-bold text-white">
-                      {i + 1}
-                    </span>
-                    <span className="text-paper/90 pt-0.5">{line}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="bg-heal/10 ring-heal/40 mt-6 rounded-xl px-4 py-3 text-[16px] leading-snug font-medium ring-1">
-                {mission.oneLine}
-              </p>
-              <div className="mt-6">
-                <div className="flex items-center justify-between">
-                  <p className="text-haze text-[13px] font-semibold tracking-wider uppercase">
-                    Try it on your laptop
-                  </p>
-                  <button
-                    onClick={() => {
-                      void navigator.clipboard?.writeText(mission.commands.join("\n"));
-                      toast("Commands copied");
-                    }}
-                    className="text-heal flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-semibold"
-                  >
-                    <Copy className="size-4" /> Copy
-                  </button>
-                </div>
-                <pre className="text-paper/90 ring-street mt-1 overflow-x-auto rounded-xl bg-[#0a0e17] p-3.5 font-mono text-[12px] leading-relaxed ring-1">
-                  {mission.commands.map((c) => `$ ${c}`).join("\n")}
-                </pre>
-                <a
-                  href={REPO}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-haze mt-2 inline-block text-[13px] underline"
-                >
-                  Full lab notes on GitHub
-                </a>
-              </div>
-              <div className="min-h-6 flex-1" />
-              <PrimaryButton onClick={() => go("quiz")}>Take the 3 questions</PrimaryButton>
             </>
           )}
 
@@ -205,14 +173,15 @@ function PrimaryButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      style={{ ["--edge" as string]: disabled ? "var(--line)" : "#0f4fd1" }}
       className={cn(
-        "btn-3d mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-5",
-        disabled ? "bg-street text-haze" : "bg-brand text-white",
+        "game mt-6 flex min-h-14 w-full -skew-x-6 items-center justify-center gap-2 rounded-lg px-5 text-[21px] font-extrabold uppercase italic transition-transform active:scale-[0.98]",
+        disabled ? "bg-street text-haze" : "bg-[#ffc23d] text-[#2a1a00]",
       )}
     >
-      <span className="display text-[20px] font-bold">{children}</span>
-      {!disabled && <ArrowRight className="size-5" />}
+      <span className="flex skew-x-6 items-center gap-2">
+        {children}
+        {!disabled && <ArrowRight className="size-5" />}
+      </span>
     </button>
   );
 }

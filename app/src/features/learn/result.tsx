@@ -1,7 +1,9 @@
 "use client";
 
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { Copy } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useEffect } from "react";
 import type { Mission } from "@/content/missions";
 import { Coin } from "@/components/layout/hud";
@@ -9,6 +11,10 @@ import { play } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 /** Rank from right answers, shown like a game's end-of-mission grade. */
+const REPO = "https://github.com/knackup-app/knackup/tree/main/learn/L01-kubernetes-4-disasters";
+
+const NL = String.fromCharCode(10);
+
 const RANKS = ["Deckhand", "Bosun", "First mate", "Captain"];
 
 function Stat({
@@ -157,6 +163,38 @@ export function MissionResult({
           {mission.concept}
         </p>
         <p className="mt-1 text-[15px] leading-snug text-white/75">{mission.oneLine}</p>
+      </motion.div>
+
+      {/* The same commands from the story, to try on a real cluster */}
+      <motion.div
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2.6 }}
+        className="mt-4"
+      >
+        <div className="flex items-center justify-between">
+          <p className="game text-[15px] font-semibold text-white/70">Try it on your laptop</p>
+          <button
+            onClick={() => {
+              void navigator.clipboard?.writeText(mission.commands.join(NL));
+              toast("Commands copied");
+            }}
+            className="game flex min-h-11 items-center gap-1.5 px-2 text-[14px] font-semibold text-[#3cf0a0]"
+          >
+            <Copy className="size-4" /> Copy
+          </button>
+        </div>
+        <pre className="overflow-x-auto rounded-lg bg-[#05080d] p-3 font-mono text-[12px] leading-relaxed text-[#cfe9db] ring-1 ring-white/10">
+          {mission.commands.map((c) => `$ ${c}`).join(NL)}
+        </pre>
+        <a
+          href={REPO}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-1.5 inline-block text-[13px] text-white/55 underline"
+        >
+          Full lab notes on GitHub
+        </a>
       </motion.div>
 
       <div className="min-h-6 flex-1" />
