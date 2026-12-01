@@ -7,6 +7,10 @@ export type MissionId = "crash" | "bad-update" | "rush" | "server-down";
 
 export type QuizQuestion = {
   question: string;
+  /** The job on the incident ticket this question closes. */
+  task: string;
+  /** The line written to the incident log once it is fixed. */
+  fixed: string;
   options: string[];
   answer: number;
   why: string;
@@ -58,6 +62,8 @@ export const missions: Mission[] = [
     quiz: [
       {
         question: "You asked for 3 copies and one crashes. What does Kubernetes do?",
+        task: "Confirm the cluster heals itself",
+        fixed: "Self-healing confirmed: a new copy replaced the crashed one.",
         options: [
           "Waits for you to restart it",
           "Starts a new copy by itself",
@@ -68,12 +74,16 @@ export const missions: Mission[] = [
       },
       {
         question: "In Kubernetes, one running copy of your app is called a...",
+        task: "Name the thing that crashed",
+        fixed: "Crashed Pod identified in the report.",
         options: ["Pod", "Node", "Service"],
         answer: 0,
         why: "A Pod is one running copy. A Node is a server, and a Service is the fixed address.",
       },
       {
         question: "Which object keeps the number of copies true?",
+        task: "Find what keeps 3 copies alive",
+        fixed: "Deployment set as the owner of the 3 copies. Incident closed.",
         options: ["Service", "Deployment", "Namespace"],
         answer: 1,
         why: "The Deployment holds your wish (3 copies) and keeps fixing reality to match it.",
@@ -106,12 +116,16 @@ export const missions: Mission[] = [
     quiz: [
       {
         question: "How does a rolling update change your copies?",
+        task: "Explain how v2 was shipped",
+        fixed: "Rollout method logged: one copy at a time.",
         options: ["All at the same time", "One at a time", "Only at midnight"],
         answer: 1,
         why: "One at a time, and only after the new copy is healthy. One mistake cannot break everything.",
       },
       {
         question: "The new version never gets healthy. What happens to users?",
+        task: "Check the impact on users",
+        fixed: "User impact checked: old v1 copies kept serving.",
         options: [
           "They see an error page",
           "The old copies keep serving them",
@@ -122,6 +136,8 @@ export const missions: Mission[] = [
       },
       {
         question: "Which command takes you back to the working version?",
+        task: "Roll back to the working version",
+        fixed: "Rolled back to v1. Incident closed.",
         options: ["kubectl delete deployment", "kubectl rollout undo", "kubectl get pods"],
         answer: 1,
         why: "kubectl rollout undo goes back to the previous version of the Deployment.",
@@ -153,18 +169,24 @@ export const missions: Mission[] = [
     quiz: [
       {
         question: "What did our autoscaler watch to decide when to add copies?",
+        task: "Find the signal that triggers scaling",
+        fixed: "Scaling signal logged: CPU use.",
         options: ["Disk space", "Average CPU", "Time of day"],
         answer: 1,
         why: "Our rule: when average CPU goes over 50 percent, add copies.",
       },
       {
         question: "The crowd leaves. What happens to the extra copies?",
+        task: "Plan for after the rush",
+        fixed: "Scale-down confirmed: extra copies removed after the rush.",
         options: ["They stay forever", "They come back down to the minimum", "The app restarts"],
         answer: 1,
         why: "After the load drops, the autoscaler scales back down (to 2 in our lab).",
       },
       {
         question: "HPA stands for...",
+        task: "Name the tool that saved the sale",
+        fixed: "Horizontal Pod Autoscaler noted in the report. Incident closed.",
         options: ["High Power App", "Horizontal Pod Autoscaler", "Host Port Adapter"],
         answer: 1,
         why: "Horizontal means more copies side by side, not a bigger single copy.",
@@ -197,18 +219,24 @@ export const missions: Mission[] = [
     quiz: [
       {
         question: "A server stops answering. What does Kubernetes mark it as?",
+        task: "Read the dead server's status",
+        fixed: "Server status logged: NotReady.",
         options: ["NotReady", "Deleted", "Paused"],
         answer: 0,
         why: "It becomes NotReady first. Kubernetes waits a little before moving the work.",
       },
       {
         question: "Who decides which server runs each copy?",
+        task: "Find who moved the copies",
+        fixed: "Scheduler credited for placing the new copies.",
         options: ["The scheduler", "The user", "The Service"],
         answer: 0,
         why: "The scheduler picks a healthy server for each copy, like a delivery app picking a rider.",
       },
       {
         question: "Why does Kubernetes wait before moving the copies?",
+        task: "Explain the 5 minute wait",
+        fixed: "Wait explained: avoid moving copies on a short blip. Incident closed.",
         options: ["To save power", "It might be a short network blip", "It needs your permission"],
         answer: 1,
         why: "A short blip should not move everything. By default it waits 5 minutes.",

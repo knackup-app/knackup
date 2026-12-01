@@ -6,7 +6,8 @@ import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Cam, Pod, Scene, Spot } from "@/content/stories";
-import { CaptainRig, type CaptainCtl } from "@/features/world/captain-model";
+import { Captain3D } from "@/features/world/captain-3d";
+import { type CaptainCtl } from "@/features/world/captain-model";
 
 /*
   The backend view: a dock, one or two ships (Nodes) carrying containers (Pods),
@@ -134,6 +135,8 @@ function Ship({
   i,
   ships,
   dead,
+  cordoned,
+  showLabel,
   target,
   onAct,
   labels,
@@ -142,6 +145,8 @@ function Ship({
   i: number;
   ships: number;
   dead: boolean;
+  cordoned: boolean;
+  showLabel: boolean;
   target?: string;
   onAct: (id: string) => void;
   labels: RefObject<HTMLDivElement | null>;
@@ -191,25 +196,40 @@ function Ship({
         />
       ))}
       <Block p={[2, 2.05, 0]} s={[0.12, 0.6, 0.12]} c="#cfd6e4" />
-      <Block p={[2, 2.38, 0]} s={[0.12, 0.12, 0.12]} c="#000000" e={dead ? undefined : "#3cf0a0"} />
-      {dead && <Smoke at={[2, 2.2, 0]} still={still} />}
+      <Block
+        p={[2, 2.38, 0]}
+        s={[0.12, 0.12, 0.12]}
+        c="#000000"
+        e={dead ? undefined : cordoned ? "#ffb020" : "#3cf0a0"}
+      />
+      {dead && !cordoned && <Smoke at={[2, 2.2, 0]} still={still} />}
       {isTarget && (
         <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.05}>
           <ringGeometry args={[3.2, 3.45, 48]} />
           <meshBasicMaterial color="#ffc23d" transparent toneMapped={false} depthWrite={false} />
         </mesh>
       )}
-      <Html
-        portal={labels as RefObject<HTMLElement>}
-        position={[0, 3, 0]}
-        center
-        zIndexRange={[20, 0]}
-      >
-        <div className={`world-tag is-on ${dead ? "dead" : ""}`}>
-          <b>{i === 0 ? "A" : "B"}</b>
-          <span>{dead ? "Node NotReady" : "Node Ready"}</span>
-        </div>
-      </Html>
+      {showLabel && (
+        <Html
+          portal={labels as RefObject<HTMLElement>}
+          position={[0, 3, 0]}
+          center
+          zIndexRange={[20, 0]}
+        >
+          <div className={`world-tag is-on ${dead ? "dead" : ""}`}>
+            <b>{i === 0 ? "A" : "B"}</b>
+            <span>
+              {dead && cordoned
+                ? "Off for maintenance"
+                : dead
+                  ? "Node NotReady"
+                  : cordoned
+                    ? "SchedulingDisabled"
+                    : "Node Ready"}
+            </span>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
@@ -340,15 +360,35 @@ function Crane({ aim, still }: { aim: [number, number, number] | null; still: bo
   );
 }
 
-function Board({ ok, still }: { ok: boolean; still: boolean }) {
+function Board({
+  ok,
+  still,
+  isTarget,
+  onAct,
+}: {
+  ok: boolean;
+  still: boolean;
+  isTarget: boolean;
+  onAct: (id: string) => void;
+}) {
   const screen = useRef<THREE.MeshStandardMaterial>(null);
   useFrame((state) => {
     if (!screen.current) return;
     const t = state.clock.elapsedTime;
-    screen.current.emissiveIntensity = ok || still ? 1.2 : 0.8 + Math.sin(t * 8) * 0.6;
+    screen.current.emissiveIntensity = isTarget
+      ? 1.4 + Math.sin(t * 6) * 0.8
+      : ok || still
+        ? 1.2
+        : 0.8 + Math.sin(t * 8) * 0.6;
   });
   return (
-    <group position={BOARD}>
+    <group
+      position={BOARD}
+      onClick={(e) => {
+        e.stopPropagation();
+        onAct("board");
+      }}
+    >
       <Block p={[-1, 0.8, 0]} s={[0.1, 1.6, 0.1]} c="#2a2f3a" />
       <Block p={[1, 0.8, 0]} s={[0.1, 1.6, 0.1]} c="#2a2f3a" />
       <Block p={[0, 1.6, 0]} s={[2.3, 1.1, 0.12]} c="#1a2030" />
@@ -357,7 +397,7 @@ function Board({ ok, still }: { ok: boolean; still: boolean }) {
         <meshStandardMaterial
           ref={screen}
           color="#000000"
-          emissive={ok ? "#1fae74" : "#d23a4a"}
+          emissive={isTarget ? "#ffc23d" : ok ? "#1fae74" : "#d23a4a"}
           emissiveIntensity={1.2}
           toneMapped={false}
         />
@@ -540,7 +580,7 @@ function Walker({
 
   return (
     <group ref={root} scale={1.05}>
-      <CaptainRig ctl={ctl} still={still} />
+      <Captain3D ctl={ctl} still={still} />
     </group>
   );
 }
@@ -664,6 +704,8 @@ export default function StoryScene({
           i={i}
           ships={scene.ships}
           dead={scene.dead?.includes(i) ?? false}
+          cordoned={scene.cordon?.includes(i) ?? false}
+          showLabel={scene.cam === "wide" || scene.cam === "ship" || scene.cam === "sea"}
           target={target}
           onAct={onAct}
           labels={labels}
@@ -681,7 +723,12 @@ export default function StoryScene({
         />
       ))}
       <Crane aim={aimPod} still={still} />
-      <Board ok={running >= scene.wanted} still={still} />
+      <Board
+        ok={running >= scene.wanted}
+        still={still}
+        isTarget={target === "board"}
+        onAct={onAct}
+      />
       {lever && (
         <Lever pulled={!!scene.lever} isTarget={target === "lever"} onAct={onAct} still={still} />
       )}

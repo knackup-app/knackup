@@ -89,7 +89,9 @@ function MonthCalendar({ xpByDay }: { xpByDay: Record<string, number> }) {
         <h2 className="display text-[20px] font-bold">
           {now.toLocaleString("en-IN", { month: "long" })} activity
         </h2>
-        <span className="tabular text-haze text-[13px] font-semibold">{played} {played === 1 ? "day" : "days"} played</span>
+        <span className="tabular text-haze text-[13px] font-semibold">
+          {played} {played === 1 ? "day" : "days"} played
+        </span>
       </div>
       <div className="mt-3 grid grid-cols-7 gap-1.5 text-center">
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (

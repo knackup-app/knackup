@@ -4,8 +4,7 @@ import { ArrowRight, Hand, Terminal } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import type { Mission } from "@/content/missions";
-import { STORIES, type StoryStep } from "@/content/stories";
+import type { StoryStep } from "@/content/stories";
 import { Typed } from "@/components/typed";
 import { play } from "@/lib/sound";
 import { cn } from "@/lib/utils";
@@ -55,8 +54,7 @@ function Console({ cmd, still }: { cmd: NonNullable<StoryStep["cmd"]>; still: bo
  * The backend view: the captain walks you through what really happens in Kubernetes,
  * you break things yourself and predict what comes next. Then the quiz starts.
  */
-export function StoryPlayer({ mission, onDone }: { mission: Mission; onDone: () => void }) {
-  const steps = STORIES[mission.id];
+export function StoryPlayer({ steps, onDone }: { steps: StoryStep[]; onDone: () => void }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [predictRight, setPredictRight] = useState(0);
@@ -147,6 +145,7 @@ export function StoryPlayer({ mission, onDone }: { mission: Mission; onDone: () 
             Wanted {sc.wanted} ·{" "}
             <span className={healthy ? "text-[#3cf0a0]" : "text-[#ff7a8a]"}>Running {running}</span>
           </p>
+          {sc.note && <p className="text-[13px] font-semibold text-[#ffc23d]">{sc.note}</p>}
           {sc.cpu !== undefined && (
             <p
               className={cn(

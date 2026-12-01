@@ -17,10 +17,11 @@ test("daily challenge starts with a timer", async ({ page }) => {
 test("mission 1 can be played to the end", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/mission/crash");
-  await page.getByRole("button", { name: /see it in the backend/i }).click();
+  await page.getByRole("button", { name: /start work/i }).click();
   // Walk through the captain's backend story: actions, predictions and Next.
   const tryIt = page.getByRole("button", { name: /now you try it/i });
   for (let s = 0; s < 15 && !(await tryIt.isVisible()); s++) {
+    await page.waitForTimeout(500); // let the next line of the story come in
     const doIt = page.getByRole("button", { name: /do it for me/i });
     if (await doIt.isVisible()) {
       await doIt.click();
@@ -28,7 +29,8 @@ test("mission 1 can be played to the end", async ({ page }) => {
     }
     const predict = page.getByRole("radio").first();
     if ((await predict.isVisible()) && (await predict.isEnabled())) await predict.click();
-    await page.getByRole("button", { name: /^next/i }).click();
+    const next = page.getByRole("button", { name: /^next|now you try it/i });
+    if (await next.isVisible()) await next.click();
   }
   await tryIt.click();
   for (let i = 0; i < 3; i++) {
@@ -36,9 +38,16 @@ test("mission 1 can be played to the end", async ({ page }) => {
     await page.waitForTimeout(2600);
   }
   await page.getByRole("button", { name: /take the 3 questions/i }).click();
+  // Close the incident: try calls until each task is fixed.
   for (let q = 0; q < 3; q++) {
-    await page.getByRole("radio").first().click();
-    await page.getByRole("button", { name: /next call|finish mission/i }).click();
+    const next = page.getByRole("button", { name: /next task|close the incident/i });
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 3 && !(await next.isVisible()); i++) {
+      const option = page.getByRole("radio").nth(i);
+      if (await option.isEnabled()) await option.click();
+      await page.waitForTimeout(400);
+    }
+    await next.click();
   }
   await expect(page.getByRole("heading", { name: /disaster fixed/i })).toBeVisible();
 });

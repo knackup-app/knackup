@@ -1,0 +1,8 @@
+captain.glb
+  Based on "Knight" from KayKit : Adventurers Character Pack (1.0)
+  Created by Kay Lousberg, www.kaylousberg.com
+  License: Creative Commons Zero (CC0) - http://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+  Changes for KnackUp: removed helmet, cape, weapons and shields; recoloured the armour to a navy
+  uniform; kept 7 animations; compressed with meshopt.
+  The captain's cap is drawn in code by KnackUp.

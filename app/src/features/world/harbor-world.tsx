@@ -8,7 +8,8 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { missions, type MissionId } from "@/content/missions";
 import type { MissionStatus } from "@/store/progress";
-import { CaptainRig, type CaptainCtl } from "./captain-model";
+import { type CaptainCtl } from "./captain-model";
+import { Captain3D } from "./captain-3d";
 
 /*
   Harbor Island in 3D. A dock road visits the 4 disaster stops and ends at the lighthouse.
@@ -539,7 +540,7 @@ function Captain({
 
   return (
     <group ref={root} scale={0.95}>
-      <CaptainRig ctl={ctl} still={still} />
+      <Captain3D ctl={ctl} still={still} />
     </group>
   );
 }

@@ -13,6 +13,7 @@ import { AutoscaleGame } from "./games/autoscale";
 import { NodeFailGame } from "./games/node-fail";
 import { RollbackGame } from "./games/rollback";
 import { SelfHealGame } from "./games/self-heal";
+import { SITUATIONS } from "@/content/stories";
 import { StoryPlayer } from "@/features/story/story-player";
 import { Quiz } from "./quiz";
 import { MissionResult } from "./result";
@@ -29,6 +30,9 @@ const games = {
 
 export function MissionFlow({ mission }: { mission: Mission }) {
   const [step, setStep] = useState<Step>("brief");
+  const situations = SITUATIONS[mission.id];
+  const [sit, setSit] = useState(0);
+  const situation = situations[sit];
   const [played, setPlayed] = useState(false);
   const [result, setResult] = useState<{ xp: number; coins: number; correct: number } | null>(null);
   const completeMission = useProgress((s) => s.completeMission);
@@ -90,7 +94,7 @@ export function MissionFlow({ mission }: { mission: Mission }) {
         >
           {step === "brief" && (
             <>
-              {/* Incident report: the real situation, before any theory */}
+              {/* Incident report: the real situation, told as a short story */}
               <motion.div
                 initial={reduce ? false : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -102,31 +106,92 @@ export function MissionFlow({ mission }: { mission: Mission }) {
                   Incident · Stop {mission.number} · {mission.district}
                 </span>
               </motion.div>
-              <h1 className="game mt-4 text-[46px] leading-[0.92] font-extrabold uppercase italic">
+              <h1 className="game mt-4 text-[44px] leading-[0.92] font-extrabold uppercase italic">
                 {mission.title}
               </h1>
-              <div className="mt-4 rounded-xl bg-[#0e1420] p-4 text-white ring-1 ring-white/10">
-                <span className="game -skew-x-6 rounded bg-[#ff5577] px-2 py-0.5 text-[14px] font-extrabold uppercase italic">
-                  Crew radio
-                </span>
-                <p className="mt-2 text-[17px] leading-snug font-medium">{mission.hook}</p>
+
+              {/* Two situations with the same idea and a different cause */}
+              <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="Situation">
+                {situations.map((x, n) => (
+                  <button
+                    key={x.name}
+                    role="tab"
+                    aria-selected={sit === n}
+                    onClick={() => {
+                      play("tap");
+                      setSit(n);
+                    }}
+                    className={cn(
+                      "game min-h-12 rounded-lg px-3 py-1.5 text-left text-[14px] leading-tight font-semibold ring-1 transition-colors",
+                      sit === n
+                        ? "bg-[#ffc23d] text-[#2a1a00] ring-[#ffc23d]"
+                        : "bg-[#151b28] text-white/75 ring-white/10 hover:text-white",
+                    )}
+                  >
+                    <span className="block text-[12px] opacity-70">Situation {n + 1}</span>
+                    {x.name}
+                  </button>
+                ))}
               </div>
+
+              {/* The story of the night, line by line */}
+              <ol
+                key={sit}
+                className="mt-3 space-y-2 rounded-xl bg-[#0e1420] p-4 text-white ring-1 ring-white/10"
+              >
+                {situation.incident.map((b, n) => (
+                  <motion.li
+                    key={n}
+                    initial={reduce ? false : { opacity: 0, x: -14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: reduce ? 0 : 0.2 + n * 0.55, duration: 0.3 }}
+                    onAnimationStart={() => {
+                      if (!reduce && b.who === "Pager")
+                        setTimeout(() => play("wrong"), 200 + n * 550);
+                    }}
+                    className="grid grid-cols-[56px_minmax(0,1fr)] gap-2"
+                  >
+                    <span className="tabular pt-0.5 font-mono text-[12px] text-white/50">
+                      {b.time}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-[15px] leading-snug",
+                        b.who === "Pager" && "font-mono text-[13px] text-[#ff7a8a]",
+                        b.who === "Crew" && "font-semibold",
+                        b.who === "Users" && "text-[#9fc4ff] italic",
+                        b.who === "Log" && "text-white/80",
+                      )}
+                    >
+                      {b.who === "Pager" && "PAGER  "}
+                      {b.who === "Crew" && (
+                        <span className="game mr-1.5 rounded bg-[#ff5577] px-1.5 text-[12px] font-extrabold uppercase italic">
+                          Crew
+                        </span>
+                      )}
+                      {b.who === "Users" && "Users: "}
+                      {b.text}
+                    </span>
+                  </motion.li>
+                ))}
+              </ol>
+
               <div className="mt-3 rounded-xl bg-[#0e1420] p-4 text-white ring-1 ring-[#ffc23d]/30">
                 <p className="game text-[15px] font-extrabold text-[#ffc23d] uppercase italic">
-                  It happened for real
+                  {sit === 0 ? "It happened for real" : "Why this one is common"}
                 </p>
-                <p className="mt-1 text-[15px] leading-relaxed text-white/85">{mission.story}</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-white/85">
+                  {sit === 0 ? mission.story : situation.real}
+                </p>
               </div>
-              <p className="mt-3 rounded-xl bg-[#3a1018]/70 px-4 py-3 text-[15px] leading-snug text-white ring-1 ring-[#ff5577]/50">
-                <b className="text-[#ff7a8a]">Why it hurts: </b>
-                {mission.problem}
-              </p>
               <div className="flex-1" />
-              <PrimaryButton onClick={() => go("story")}>See it in the backend</PrimaryButton>
+              <PrimaryButton onClick={() => go("story")}>Start work</PrimaryButton>
             </>
           )}
 
-          {step === "story" && <StoryPlayer mission={mission} onDone={() => go("play")} />}
+          {step === "story" && (
+            <StoryPlayer key={sit} steps={situation.steps} onDone={() => go("play")} />
+          )}
 
           {step === "play" && (
             <>
@@ -144,7 +209,7 @@ export function MissionFlow({ mission }: { mission: Mission }) {
             </>
           )}
 
-          {step === "quiz" && <Quiz questions={mission.quiz} onDone={finishQuiz} />}
+          {step === "quiz" && <Quiz mission={mission} onDone={finishQuiz} />}
 
           {step === "done" && result && (
             <MissionResult
