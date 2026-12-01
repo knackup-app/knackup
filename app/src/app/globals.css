@@ -56,8 +56,8 @@
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-fredoka);
-  --font-heading: var(--font-fredoka);
+  --font-display: var(--font-game);
+  --font-heading: var(--font-game);
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -93,14 +93,14 @@
 }
 
 .dark {
-  --night: #0c1322;
-  --block: #16203a;
-  --street: #22304f;
-  --line: #2c3b5e;
+  --night: #0b0e14;
+  --block: #151a24;
+  --street: #232a37;
+  --line: #2d3544;
   --paper: #eef2fb;
   --ink: #0c1322;
-  --ink-soft: #3a4a70;
-  --haze: #9fb0cc;
+  --ink-soft: #3a4252;
+  --haze: #a3abb9;
   --brand: #5b8cff;
   --danger: #ff5577;
   --heal: #2fe0a8;
@@ -161,8 +161,9 @@
 
 @layer utilities {
   .display {
-    font-family: var(--font-fredoka), sans-serif;
-    letter-spacing: -0.01em;
+    font-family: var(--font-game), "Arial Narrow", sans-serif;
+    font-weight: 800;
+    letter-spacing: 0;
     text-wrap: balance;
   }
   .card {
@@ -273,4 +274,61 @@
   .flicker {
     animation: none;
   }
+}
+
+/* ---------- 3D world stage (home) ---------- */
+.game {
+  font-family: var(--font-game), "Arial Narrow", sans-serif;
+  letter-spacing: 0.01em;
+}
+.world-tag {
+  font-family: var(--font-game), "Arial Narrow", sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 3px 10px 3px 3px;
+  border-radius: 6px;
+  background: rgba(10, 14, 24, 0.72);
+  color: #f3f5fa;
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-6px);
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.2s;
+  pointer-events: none;
+}
+.world-tag b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #8a94a8;
+  color: #0a0e18;
+  font-weight: 800;
+}
+.world-tag.live b {
+  background: #ffc23d;
+}
+.world-tag.cleared b {
+  background: #3cf0a0;
+}
+.world-tag.locked {
+  opacity: 0.7;
+}
+.world-tag span {
+  display: none;
+}
+.world-tag.is-on span {
+  display: inline;
+}
+.world-tag:not(.is-on) {
+  padding: 3px;
+}
+.world-tag.is-on {
+  background: #f3f5fa;
+  color: #0a0e18;
+  transform: translateY(-10px) scale(1.08);
 }
