@@ -3,6 +3,7 @@
  * Linux Isle (the server) -> Docker Yard (packing apps) -> Kubernetes Harbor (running many).
  * Players may visit any island; the order is a recommendation.
  */
+import { dockerMissions, DOCKER_SITUATIONS } from "./docker";
 import { linuxMissions, LINUX_SITUATIONS } from "./linux";
 import { missions as k8sMissions, type Mission, type MissionId } from "./missions";
 import { SITUATIONS, type Situation } from "./stories";
@@ -33,10 +34,10 @@ export const ISLANDS: Island[] = [
   {
     id: "docker",
     name: "Docker Yard",
-    tagline: "Pack apps into containers. Coming next.",
+    tagline: "Pack apps into containers: images, ports, volumes, networks.",
     season: "Island 2",
-    missions: [],
-    ready: false,
+    missions: dockerMissions,
+    ready: true,
   },
   {
     id: "k8s",
@@ -59,5 +60,10 @@ export function islandOf(id: MissionId): Island {
 }
 
 export function situationsFor(id: MissionId): Situation[] {
-  return (SITUATIONS as Record<string, Situation[]>)[id] ?? LINUX_SITUATIONS[id] ?? [];
+  return (
+    (SITUATIONS as Record<string, Situation[]>)[id] ??
+    LINUX_SITUATIONS[id] ??
+    DOCKER_SITUATIONS[id] ??
+    []
+  );
 }

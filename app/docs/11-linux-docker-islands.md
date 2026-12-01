@@ -5,7 +5,7 @@ Agreed 1 Dec 2026. The world is 3 islands in a recommended order:
 | # | Island | Teaches | Picture | Status |
 |---|---|---|---|---|
 | 1 | Linux Isle | The server itself | Engine room inside a ship | Built (phase 1 + 2) |
-| 2 | Docker Yard | Packing apps into containers | Container yard, crane builds images | Next (phase 3) |
+| 2 | Docker Yard | Packing apps into containers | Container yard, crane builds images | Built (phase 3) |
 | 3 | Kubernetes Harbor | Running many containers | The harbor | Built |
 
 Decisions:
@@ -32,7 +32,7 @@ Where things live:
   `src/content/terminal.ts` (terminal level type), `src/content/islands.ts` (island list, lookups).
 - 3D engine room: `src/features/story/room-scene.tsx`. Practice shell: `src/features/terminal/terminal-game.tsx`.
 
-## Docker Yard (phase 3, planned)
+## Docker Yard (built)
 
 | Stop | Situation 1 | Situation 2 |
 |---|---|---|
@@ -42,3 +42,8 @@ Where things live:
 | Containers can't talk | Default bridge has no name lookup | App listens on 127.0.0.1 inside the container |
 
 Every command, status name and error message is checked against the official docs before it goes in.
+
+Where things live:
+- Content: `src/content/docker.ts` (missions, situations, terminal levels), `src/content/yard.ts` (yard scene type).
+- 3D container yard: `src/features/story/yard-scene.tsx`.
+- `docker ps` output in the stories leaves out the COMMAND and CREATED columns so lines fit a phone.

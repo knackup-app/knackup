@@ -71,7 +71,8 @@ test("linux isle: story, then fix the full disk in the practice terminal", async
       continue;
     }
     const predict = page.getByRole("radio").first();
-    if ((await predict.isVisible()) && (await predict.isEnabled())) await predict.click({ force: true });
+    if ((await predict.isVisible()) && (await predict.isEnabled()))
+      await predict.click({ force: true });
     const next = page.getByRole("button", { name: /^next/i });
     if (await next.isVisible()) await next.click({ force: true });
   }
@@ -89,4 +90,11 @@ test("linux isle: story, then fix the full disk in the practice terminal", async
   }
   await expect(page.getByText(/Done: Disk at 11%/)).toBeVisible();
   await expect(page.getByRole("button", { name: /take the 3 questions/i })).toBeEnabled();
+});
+
+test("docker yard: mission brief and both situations open", async ({ page }) => {
+  await page.goto("/mission/container-exits");
+  await expect(page.getByRole("heading", { name: /the container won't start/i })).toBeVisible();
+  await page.getByRole("tab", { name: /port is already allocated/i }).click();
+  await expect(page.getByText(/only one container can publish a given host port/i)).toBeVisible();
 });

@@ -476,6 +476,89 @@ function CrewHall() {
   );
 }
 
+/* ---------- Docker Yard buildings ---------- */
+
+/** Launch Pad (containers start here): a row of shipping containers by a gate. */
+function LaunchPad() {
+  const [x, z] = STOPS[0].pos;
+  return (
+    <group>
+      <Containers x={x - 2.6} z={z - 1.4} n={9} seed={21} />
+      <Box p={[x - 0.9, TOP + 0.5, z + 1.3]} s={[0.12, 1, 0.12]} c="#e8c24a" />
+      <Box p={[x - 2.3, TOP + 0.5, z + 1.3]} s={[0.12, 1, 0.12]} c="#e8c24a" />
+      <Box p={[x - 1.6, TOP + 1, z + 1.3]} s={[1.5, 0.1, 0.1]} c="#e8c24a" />
+    </group>
+  );
+}
+
+/** Storage Sheds (volumes): round tanks joined by pipes. */
+function StorageTanks() {
+  const [x, z] = STOPS[1].pos;
+  return (
+    <group position={[x + 1.6, TOP, z - 0.6]}>
+      {[0, 1].map((i) => (
+        <mesh key={i} position={[i * 1.1, 0.6, 0]} castShadow>
+          <cylinderGeometry args={[0.45, 0.45, 1.2, 18]} />
+          <meshStandardMaterial color="#8fa3b8" metalness={0.4} roughness={0.4} />
+        </mesh>
+      ))}
+      <Box p={[0.55, 0.3, 0]} s={[0.7, 0.08, 0.08]} c="#c08a3e" />
+    </group>
+  );
+}
+
+/** Build Crane (images): a crane over a stack of coloured layers. */
+function BuildCrane() {
+  const [x, z] = STOPS[2].pos;
+  return (
+    <group>
+      <Crane x={x - 2.2} z={z - 0.4} r={0.8} />
+      {["#3b6ea8", "#c27b2c", "#7a4dff"].map((c, i) => (
+        <Box
+          key={c}
+          p={[x - 1.4, TOP + 0.18 + i * 0.34, z + 0.9]}
+          s={[1 - i * 0.15, 0.3, 1 - i * 0.15]}
+          c={c}
+        />
+      ))}
+    </group>
+  );
+}
+
+/** Signal Tower (networks): a lattice mast with a blinking light. */
+function SignalMast({ still }: { still: boolean }) {
+  const [x, z] = STOPS[3].pos;
+  const light = useRef<THREE.MeshStandardMaterial>(null);
+  useFrame((state) => {
+    if (light.current)
+      light.current.emissiveIntensity = still
+        ? 2
+        : 1 + Math.abs(Math.sin(state.clock.elapsedTime * 2)) * 2;
+  });
+  return (
+    <group position={[x + 1.6, TOP, z - 0.2]}>
+      {[
+        [-0.25, -0.25],
+        [0.25, -0.25],
+        [-0.25, 0.25],
+        [0.25, 0.25],
+      ].map(([px, pz]) => (
+        <Box key={`${px}${pz}`} p={[px, 1.5, pz]} s={[0.06, 3, 0.06]} c="#cfd6e4" />
+      ))}
+      <mesh position-y={3.1}>
+        <sphereGeometry args={[0.12, 10, 8]} />
+        <meshStandardMaterial
+          ref={light}
+          color="#000"
+          emissive="#ff3b4a"
+          emissiveIntensity={2}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 function Palms() {
   const items = useMemo(() => {
     const rnd = seeded(11);
@@ -838,7 +921,14 @@ export default function HarborWorld({
       <Sea still={still} />
       <Island />
       <Road curve={curve} progress={progress} />
-      {island === "linux" ? (
+      {island === "docker" ? (
+        <>
+          <LaunchPad />
+          <StorageTanks />
+          <BuildCrane />
+          <SignalMast still={still} />
+        </>
+      ) : island === "linux" ? (
         <>
           <CargoSilos />
           <EngineHouse still={still} />

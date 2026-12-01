@@ -7,6 +7,7 @@
  */
 import type { K8sMissionId } from "./missions";
 import type { RoomScene } from "./room";
+import type { YardScene } from "./yard";
 import type { TermLevel } from "./terminal";
 
 export type PodState = "ok" | "hot" | "broken" | "gone" | "off";
@@ -41,8 +42,8 @@ export type Scene = {
 export type StoryStep = {
   who: "Captain" | "Crew";
   say: string;
-  /** The harbor (Kubernetes) or the engine room (Linux). */
-  scene: Scene | RoomScene;
+  /** The harbor (Kubernetes), the engine room (Linux) or the container yard (Docker). */
+  scene: Scene | RoomScene | YardScene;
   cmd?: { input: string; output: string[] };
   /** The learner must tap this thing in the harbor to go on. */
   action?: { label: string; target: string };

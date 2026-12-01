@@ -5,7 +5,8 @@
 
 export type K8sMissionId = "crash" | "bad-update" | "rush" | "server-down";
 export type LinuxMissionId = "disk-full" | "service-down" | "permission-denied" | "server-slow";
-export type MissionId = K8sMissionId | LinuxMissionId;
+export type DockerMissionId = "container-exits" | "data-lost" | "image-huge" | "cant-talk";
+export type MissionId = K8sMissionId | LinuxMissionId | DockerMissionId;
 
 export type QuizQuestion = {
   question: string;

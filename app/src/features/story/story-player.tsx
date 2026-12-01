@@ -5,10 +5,22 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { RoomScene } from "@/content/room";
+import type { YardScene } from "@/content/yard";
 import type { Scene, StoryStep } from "@/content/stories";
 import { Typed } from "@/components/typed";
 import { play } from "@/lib/sound";
 import { cn } from "@/lib/utils";
+
+const YardSceneView = dynamic(() => import("./yard-scene"), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 grid place-items-center">
+      <p className="game text-[15px] font-semibold text-white/80 italic">
+        Opening the container yard…
+      </p>
+    </div>
+  ),
+});
 
 const RoomSceneView = dynamic(() => import("./room-scene"), {
   ssr: false,
@@ -75,7 +87,6 @@ export function StoryPlayer({ steps, onDone }: { steps: StoryStep[]; onDone: () 
   const step = steps[i];
   const last = i === steps.length - 1;
   const sc = step.scene;
-  const isRoom = "kind" in sc;
 
   function next() {
     if (last) {
@@ -90,7 +101,9 @@ export function StoryPlayer({ steps, onDone }: { steps: StoryStep[]; onDone: () 
 
   function act(id: string) {
     if (!step.action || id !== step.action.target) return;
-    play(id === "lever" || id === "desk" || id === "board" ? "coin" : "wrong");
+    play(
+      ["lever", "desk", "board", "shed", "tower", "fat", "build"].includes(id) ? "coin" : "wrong",
+    );
     setI((v) => v + 1);
     setPicked(null);
   }
@@ -117,18 +130,38 @@ export function StoryPlayer({ steps, onDone }: { steps: StoryStep[]; onDone: () 
         Inside the backend
       </h1>
       <p className="text-haze mt-1 text-[14px]">
-        The captain shows what really happens {isRoom ? "inside a Linux server" : "in Kubernetes"}.{" "}
-        {predictRight > 0 && `Good predictions: ${predictRight}`}
+        The captain shows what really happens{" "}
+        {"kind" in sc
+          ? sc.kind === "room"
+            ? "inside a Linux server"
+            : "inside Docker"
+          : "in Kubernetes"}
+        . {predictRight > 0 && `Good predictions: ${predictRight}`}
       </p>
 
       {/* The 3D world with its HUD: the harbor (Kubernetes) or the engine room (Linux) */}
       <div
         className="relative mt-3 h-[46svh] min-h-[320px] overflow-hidden rounded-2xl text-white lg:h-[500px]"
         style={{
-          background: isRoom ? "#0d1016" : "linear-gradient(#f0a97c, #c98b7d 40%, #2a93b4 62%)",
+          background:
+            "kind" in sc && sc.kind === "room"
+              ? "#0d1016"
+              : "linear-gradient(#f0a97c, #c98b7d 40%, #2a93b4 62%)",
         }}
       >
-        {"kind" in sc ? (
+        {"kind" in sc && sc.kind === "yard" ? (
+          <>
+            <YardSceneView
+              scene={sc}
+              target={step.action?.target}
+              onAct={act}
+              still={reduce}
+              labels={labels}
+            />
+            <div ref={labels} className="pointer-events-none absolute inset-0" />
+            <YardHud scene={sc} />
+          </>
+        ) : "kind" in sc ? (
           <>
             <RoomSceneView
               scene={sc}
@@ -394,6 +427,53 @@ function RoomHud({ scene: sc }: { scene: RoomScene }) {
         {gauge("Mem", sc.mem)}
         {sc.note && <p className="text-[12px] font-semibold text-[#ffc23d]">{sc.note}</p>}
       </div>
+    </>
+  );
+}
+
+/** Docker yard HUD: what each thing means, and how many containers run. */
+function YardHud({ scene: sc }: { scene: YardScene }) {
+  const cs = (sc.containers ?? []).filter((c) => c.s !== "gone");
+  const up = cs.filter((c) => c.s === "up").length;
+  const down = cs.length - up;
+  const legend = [
+    "Yard = one Docker server",
+    sc.images && "Racks = images (layers)",
+    sc.containers && "Shipping containers = running apps",
+    sc.containers?.some((c) => c.port) && "Door number = host:container port",
+    (sc.volumes || sc.cam === "sheds") && "Sheds = volumes",
+    sc.networks && "Platforms = networks",
+  ].filter(Boolean) as string[];
+  return (
+    <>
+      <ul
+        className={cn(
+          "game pointer-events-none absolute top-2.5 left-2.5 space-y-1 text-[12.5px] font-semibold",
+          sc.cam !== "wide" && "hidden lg:block",
+        )}
+      >
+        {legend.map((l) => (
+          <li key={l} className="rounded bg-[#0a0e18]/75 px-2 py-0.5">
+            {l}
+          </li>
+        ))}
+      </ul>
+      {cs.length > 0 && (
+        <div
+          className={cn(
+            "game pointer-events-none absolute top-2.5 right-2.5 rounded-lg px-3 py-1.5 text-right ring-2",
+            down ? "bg-[#3a1018]/85 ring-[#ff5577]" : "bg-[#0d2a1f]/85 ring-[#3cf0a0]",
+          )}
+          aria-live="polite"
+        >
+          <p className="text-[12px] font-semibold text-white/70">docker ps -a</p>
+          <p className="tabular text-[19px] leading-tight font-extrabold">
+            <span className="text-[#3cf0a0]">Up {up}</span>
+            {down > 0 && <span className="text-[#ff7a8a]"> · Stopped {down}</span>}
+          </p>
+          {sc.note && <p className="text-[12px] font-semibold text-[#ffc23d]">{sc.note}</p>}
+        </div>
+      )}
     </>
   );
 }
