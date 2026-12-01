@@ -1,7 +1,9 @@
 "use client";
 
 import { Flame, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { animate, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { levelFromXp } from "@/features/progress/xp";
 import { play } from "@/lib/sound";
@@ -60,9 +62,37 @@ export function LevelRing({ size = 36 }: { size?: number }) {
   );
 }
 
+/** A number that counts up smoothly when it grows (coins after a win). */
+function RollingNumber({ value }: { value: number }) {
+  const reduce = useReducedMotion();
+  const hydrated = useProgress((s) => s.hydrated);
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  const wasHydrated = useRef(hydrated);
+  useEffect(() => {
+    // Snap (no roll) when saved coins first load, when coins drop, or with reduced motion.
+    const loading = !wasHydrated.current;
+    wasHydrated.current = hydrated;
+    if (loading || reduce || value <= from.current) {
+      from.current = value;
+      const id = requestAnimationFrame(() => setShown(value));
+      return () => cancelAnimationFrame(id);
+    }
+    const controls = animate(from.current, value, {
+      duration: 0.9,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => setShown(Math.round(v)),
+    });
+    from.current = value;
+    return () => controls.stop();
+  }, [value, reduce, hydrated]);
+  return <span>{shown}</span>;
+}
+
 /** Top bar: wordmark (phones), coins, streak, level, sound and theme switches. */
 export function Hud({ className }: { className?: string }) {
   const { xp, streak, coins } = useProgress();
+  const reduce = useReducedMotion();
   const { level, xpIntoLevel, xpForNextLevel } = levelFromXp(xp);
   const sound = useSettings((s) => s.sound);
   const setSound = useSettings((s) => s.setSound);
@@ -93,8 +123,16 @@ export function Hud({ className }: { className?: string }) {
           className="card tabular flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-bold"
           aria-label={`${coins} coins`}
         >
-          <Coin className="size-[18px]" />
-          {coins}
+          <motion.span
+            key={coins}
+            initial={reduce || coins === 0 ? false : { scale: 1.5, rotate: -20 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 500, damping: 14 }}
+            className="flex"
+          >
+            <Coin className="size-[18px]" />
+          </motion.span>
+          <RollingNumber value={coins} />
         </span>
         <span
           className="card tabular flex h-9 items-center gap-1 rounded-full px-2.5 text-[14px] font-bold"

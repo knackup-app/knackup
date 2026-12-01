@@ -1,6 +1,15 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import {
+  animate,
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+} from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { play } from "@/lib/sound";
 import { missions, type MissionId } from "@/content/missions";
 import type { MissionStatus } from "@/store/progress";
 
@@ -118,6 +127,44 @@ function Ship({ cargo = 3 }: { cargo?: number }) {
   );
 }
 
+/** The player: a small Kubo in a captain's cap who walks the dock road. */
+function Captain() {
+  return (
+    <g>
+      <ellipse cx="0" cy="1" rx="10" ry="3" fill="rgba(0,0,0,0.22)" />
+      <g className="bob">
+        <rect
+          x="-11"
+          y="-24"
+          width="22"
+          height="22"
+          rx="9"
+          fill="#3b82ff"
+          stroke="#ffffff"
+          strokeWidth="2"
+        />
+        <path d="M-8 -22 Q0 -33 8 -22 Z" fill="#ffffff" />
+        <rect x="-9.5" y="-24" width="19" height="3.4" rx="1.7" fill="#14213d" />
+        <circle cx="0" cy="-28" r="1.6" fill="#ffb31a" />
+        <circle cx="-4" cy="-14" r="1.7" fill="#14213d" />
+        <circle cx="4" cy="-14" r="1.7" fill="#14213d" />
+        <path
+          d="M-3 -9.5 q3 2.6 6 0"
+          stroke="#14213d"
+          strokeWidth="1.4"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </g>
+    </g>
+  );
+}
+
+/** The stop the captain walks to, as a share of the road (1 = the lighthouse). */
+const standAt = (id: MissionId | null) => NODES.find((x) => x.id === id)?.at ?? 1;
+/** The captain waits this many map units past a stop, so it never covers the node. */
+const STAND_GAP = 80;
+
 function NodeGlyph({ id, color }: { id: MissionId; color: string }) {
   switch (id) {
     case "crash":
@@ -176,16 +223,77 @@ export function HarborMap({
   const progress = liveIndex >= 0 ? NODES[liveIndex].at : 1;
   const prevProgress = justCleared ? (NODES[Math.max(clearedCount - 1, 0)]?.at ?? 0) : progress;
 
+  // The captain walks the road to the picked stop (locked stops stay closed).
+  const roadRef = useRef<SVGPathElement>(null);
+  const captainRef = useRef<SVGGElement>(null);
+  const target =
+    statuses[selected] === "locked" ? (liveIndex >= 0 ? NODES[liveIndex].id : null) : selected;
+  const t = useMotionValue(standAt(justCleared ?? target));
+  const placeCaptain = (v: number) => {
+    const road = roadRef.current;
+    const el = captainRef.current;
+    if (!road || !el) return;
+    const len = road.getTotalLength();
+    const at = Math.min(len, v * len + STAND_GAP);
+    const p = road.getPointAtLength(at);
+    const ahead = road.getPointAtLength(Math.min(len, at + 2));
+    const dir = t.getVelocity() < 0 ? -1 : 1;
+    const flip = (ahead.x - p.x) * dir < 0 ? -1 : 1;
+    el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${flip} 1)`);
+  };
+  useMotionValueEvent(t, "change", placeCaptain);
+  useEffect(() => {
+    placeCaptain(t.get());
+    const to = standAt(target);
+    const dist = Math.abs(to - t.get());
+    if (dist < 0.001) return;
+    if (reduce) {
+      t.set(to);
+      return;
+    }
+    const controls = animate(t, to, {
+      duration: 0.5 + dist * 2.4,
+      ease: [0.45, 0, 0.2, 1],
+      delay: justCleared ? 0.9 : 0,
+      onComplete: () => play("tick"),
+    });
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, reduce]);
+
+  // Taps on the sea make ripples; the lighthouse flashes when tapped.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [flash, setFlash] = useState(0);
+  const splash = (e: React.PointerEvent) => {
+    const svg = svgRef.current;
+    const m = svg?.getScreenCTM();
+    if (!svg || !m) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const id = Date.now() + Math.random();
+    play("tap");
+    setRipples((r) => [...r.slice(-4), { id, x: pt.x, y: pt.y }]);
+    setTimeout(() => setRipples((r) => r.filter((x) => x.id !== id)), 1000);
+  };
+
   return (
     <svg
+      ref={svgRef}
       viewBox="0 0 400 600"
       className="block h-auto w-full select-none"
       role="group"
       aria-label="Season 1 roadmap: 4 missions on Harbor Island"
     >
       {/* Sea and waves */}
-      <rect width="400" height="600" fill="var(--sea)" />
-      <g opacity="0.35" stroke="#ffffff" strokeWidth="2" fill="none" strokeLinecap="round">
+      <rect width="400" height="600" fill="var(--sea)" onPointerDown={splash} />
+      <g
+        opacity="0.35"
+        stroke="#ffffff"
+        strokeWidth="2"
+        fill="none"
+        strokeLinecap="round"
+        pointerEvents="none"
+      >
         {[40, 130, 250, 360, 470, 585].map((y, i) => (
           <path
             key={y}
@@ -194,6 +302,29 @@ export function HarborMap({
             d={`M${-40 + (i % 2) * 20} ${y} q10 -6 20 0 t20 0 M${120 + (i % 3) * 30} ${y + 14} q10 -6 20 0 t20 0 M${300 - (i % 2) * 40} ${y - 6} q10 -6 20 0 t20 0`}
           />
         ))}
+      </g>
+
+      {/* Ripples where the sea was tapped */}
+      <g pointerEvents="none">
+        <AnimatePresence>
+          {ripples.map((r) => (
+            <g key={r.id}>
+              {[0, 0.15].map((d) => (
+                <motion.circle
+                  key={d}
+                  cx={r.x}
+                  cy={r.y}
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="2.5"
+                  initial={{ r: 2, opacity: 0.85 }}
+                  animate={{ r: 26, opacity: 0 }}
+                  transition={{ duration: 0.9, delay: d, ease: [0.16, 1, 0.3, 1] }}
+                />
+              ))}
+            </g>
+          ))}
+        </AnimatePresence>
       </g>
 
       {/* Season 2 island in the fog */}
@@ -242,13 +373,35 @@ export function HarborMap({
 
       {/* Lighthouse rock at the end of the path */}
       <ellipse cx="330" cy="104" rx="34" ry="16" fill="var(--sand)" />
-      <g transform="translate(330 92)">
+      <g
+        transform="translate(330 92)"
+        className="cursor-pointer"
+        role="button"
+        tabIndex={-1}
+        aria-label="Flash the lighthouse"
+        onClick={() => {
+          play("coin");
+          setFlash((f) => f + 1);
+        }}
+      >
         <path
           className={reduce ? undefined : "beam"}
           d="M0 -52 L-90 -80 L-90 -24 Z M0 -52 L 80 -84 L 80 -26 Z"
           fill="#ffffff"
           opacity="0.3"
         />
+        {flash > 0 && (
+          <motion.g
+            key={flash}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 1.1, times: [0, 0.08, 0.35, 1], ease: "easeOut" }}
+            pointerEvents="none"
+          >
+            <path d="M0 -52 L-140 -100 L-140 -4 Z M0 -52 L 130 -104 L 130 -2 Z" fill="#fff4b8" />
+            <circle cy="-52" r="18" fill="#fffbe0" />
+          </motion.g>
+        )}
         <path d="M-9 0 L-6 -46 h12 L9 0 Z" fill="#ffffff" stroke="rgba(0,0,0,0.12)" />
         <path d="M-8 -12 h16 M-7 -26 h14" stroke="#e8395a" strokeWidth="5" />
         <rect x="-8" y="-58" width="16" height="12" rx="2" fill="#ffd86b" />
@@ -269,6 +422,7 @@ export function HarborMap({
 
       {/* The road: full route faint, travelled part bold */}
       <path
+        ref={roadRef}
         d={PATH}
         fill="none"
         stroke="rgba(255,255,255,0.75)"
@@ -321,6 +475,11 @@ export function HarborMap({
           <Ship cargo={3} />
         </g>
       )}
+
+      {/* The captain walks under the stops and their flags. */}
+      <g ref={captainRef} pointerEvents="none">
+        <Captain />
+      </g>
 
       {/* Mission stops */}
       {NODES.map((n) => {

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { MISSION_XP, missions, type MissionId } from "@/content/missions";
 import { AppShell } from "@/components/layout/bottom-nav";
 import { Coin } from "@/components/layout/hud";
-import { KuboSays, type Mood } from "@/components/mascot";
+import { KUBO_TIPS, KuboSays, type Mood } from "@/components/mascot";
 import { HarborMap } from "@/features/map/harbor-map";
 import { celebrate } from "@/lib/celebrate";
 import { play } from "@/lib/sound";
@@ -137,7 +137,7 @@ export function HomeScreen() {
             <h1 className="display text-[30px] leading-tight font-bold lg:text-[36px]">
               {hydrated ? greeting() : "Ahoy"}, captain
             </h1>
-            <KuboSays mood={mood} className="mt-2">
+            <KuboSays mood={mood} className="mt-2" tips={KUBO_TIPS}>
               {line}
             </KuboSays>
           </div>
@@ -173,7 +173,7 @@ export function HomeScreen() {
                   selected={selectedId}
                   justCleared={celebrating}
                   onSelect={(id) => {
-                    play("tap");
+                    play(statuses[id] === "locked" ? "wrong" : "tap");
                     setPicked(id);
                   }}
                 />

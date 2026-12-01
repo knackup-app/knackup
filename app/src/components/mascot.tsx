@@ -1,7 +1,20 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
+import { play } from "@/lib/sound";
 import { cn } from "@/lib/utils";
+
+/** Short, true Kubernetes facts Kubo shares when you poke him. */
+export const KUBO_TIPS = [
+  "Kubernetes is Greek for helmsman. That's why I wear the cap!",
+  "A pod is the smallest thing Kubernetes runs. Think of it as one container box.",
+  "If a pod crashes, Kubernetes starts a new one. No phone call at 3 AM.",
+  "kubectl get pods shows every pod and whether it is healthy.",
+  "A rollback takes you back to the last version that worked.",
+  "Autoscaling adds pods when traffic jumps, and removes them when it calms down.",
+  "If a whole server dies, its pods move to the servers still standing.",
+];
 
 export type Mood = "happy" | "wow" | "sad" | "think";
 
@@ -141,34 +154,69 @@ export function Kubo({
   );
 }
 
-/** Kubo with a speech bubble. The text animates in whenever it changes. */
+/**
+ * Kubo with a speech bubble. The text animates in whenever it changes.
+ * With `tips`, tapping Kubo makes him jump and share the next tip for a few seconds.
+ */
 export function KuboSays({
   children,
   mood = "happy",
   size = 64,
   className,
+  tips,
 }: {
   children: React.ReactNode;
   mood?: Mood;
   size?: number;
   className?: string;
+  tips?: string[];
 }) {
   const reduce = useReducedMotion();
+  const [tip, setTip] = useState<number | null>(null);
+  const [pokes, setPokes] = useState(0);
+  useEffect(() => {
+    if (tip === null) return;
+    const id = setTimeout(() => setTip(null), 6000);
+    return () => clearTimeout(id);
+  }, [tip, pokes]);
+  const showing = tip !== null && tips ? tips[tip % tips.length] : null;
+  const body = showing ?? children;
+  const kubo = <Kubo mood={showing ? "wow" : mood} size={size} />;
   return (
     <div className={cn("flex items-end gap-2.5", className)}>
-      <Kubo mood={mood} size={size} />
+      {tips ? (
+        <motion.button
+          type="button"
+          aria-label="Poke Kubo for a tip"
+          className="shrink-0 cursor-pointer rounded-full outline-offset-4"
+          whileHover={reduce ? undefined : { rotate: -4, scale: 1.04 }}
+          whileTap={reduce ? undefined : { scale: 0.86, rotate: 6 }}
+          animate={reduce || pokes === 0 ? undefined : { y: [0, -14, 0] }}
+          key={pokes}
+          transition={{ duration: 0.45, ease: [0.2, 0.8, 0.3, 1] }}
+          onClick={() => {
+            play("tap");
+            setPokes((p) => p + 1);
+            setTip((t) => (t === null ? pokes : t + 1));
+          }}
+        >
+          {kubo}
+        </motion.button>
+      ) : (
+        kubo
+      )}
       <AnimatePresence mode="wait">
         <motion.div
-          key={typeof children === "string" ? children : mood}
+          key={typeof body === "string" ? body : mood}
           initial={reduce ? false : { opacity: 0, scale: 0.9, y: 6 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0, scale: 0.95 }}
+          exit={reduce ? undefined : { opacity: 0, scale: 0.97, transition: { duration: 0.12 } }}
           transition={{ type: "spring", stiffness: 420, damping: 28 }}
           style={{ transformOrigin: "left bottom" }}
           className="card relative mb-3 rounded-2xl rounded-bl-md px-4 py-2.5 text-[15px] leading-snug font-medium"
           role="status"
         >
-          {children}
+          {body}
         </motion.div>
       </AnimatePresence>
     </div>
