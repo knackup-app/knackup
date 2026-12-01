@@ -25,7 +25,7 @@ test("mission 1 can be played to the end", async ({ page }) => {
   await page.getByRole("button", { name: /take the 3 questions/i }).click();
   for (let q = 0; q < 3; q++) {
     await page.getByRole("radio").first().click();
-    await page.getByRole("button", { name: /next question|finish mission/i }).click();
+    await page.getByRole("button", { name: /next call|finish mission/i }).click();
   }
   await expect(page.getByRole("heading", { name: /disaster fixed/i })).toBeVisible();
 });
