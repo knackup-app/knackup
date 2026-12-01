@@ -18,17 +18,23 @@ describe("nextStreak", () => {
 });
 
 describe("missionStatuses", () => {
-  it("makes only the first mission live at the start", () => {
+  it("makes only the first mission of each island live at the start", () => {
     expect(missionStatuses({})).toEqual({
+      "disk-full": "live",
+      "service-down": "locked",
+      "permission-denied": "locked",
+      "server-slow": "locked",
       crash: "live",
       "bad-update": "locked",
       rush: "locked",
       "server-down": "locked",
     });
   });
-  it("moves the live mission forward after a clear", () => {
+  it("moves the live mission forward after a clear, only on that island", () => {
     const s = missionStatuses({ crash: { cleared: true, bestScore: 3, plays: 1 } });
     expect(s.crash).toBe("cleared");
     expect(s["bad-update"]).toBe("live");
+    expect(s["disk-full"]).toBe("live");
+    expect(s["service-down"]).toBe("locked");
   });
 });

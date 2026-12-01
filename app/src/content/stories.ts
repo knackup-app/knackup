@@ -5,7 +5,9 @@
  * Each step is a full picture of the harbor; the scene animates from one step to the next.
  * Text is data: change the words here, the story updates.
  */
-import type { MissionId } from "./missions";
+import type { K8sMissionId } from "./missions";
+import type { RoomScene } from "./room";
+import type { TermLevel } from "./terminal";
 
 export type PodState = "ok" | "hot" | "broken" | "gone" | "off";
 export type Pod = {
@@ -39,7 +41,8 @@ export type Scene = {
 export type StoryStep = {
   who: "Captain" | "Crew";
   say: string;
-  scene: Scene;
+  /** The harbor (Kubernetes) or the engine room (Linux). */
+  scene: Scene | RoomScene;
   cmd?: { input: string; output: string[] };
   /** The learner must tap this thing in the harbor to go on. */
   action?: { label: string; target: string };
@@ -630,7 +633,7 @@ const serverDown: StoryStep[] = [
   },
 ];
 
-export const STORIES: Record<MissionId, StoryStep[]> = {
+export const STORIES: Record<K8sMissionId, StoryStep[]> = {
   crash,
   "bad-update": badUpdate,
   rush,
@@ -1161,9 +1164,11 @@ export type Situation = {
   /** For situation 2 (situation 1 uses the mission's true story). */
   real?: string;
   steps: StoryStep[];
+  /** The "your turn" terminal game (Linux and Docker islands). */
+  terminal?: TermLevel;
 };
 
-export const SITUATIONS: Record<MissionId, Situation[]> = {
+export const SITUATIONS: Record<K8sMissionId, Situation[]> = {
   crash: [
     {
       name: "A bug crashes a copy",

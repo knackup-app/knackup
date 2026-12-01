@@ -332,3 +332,22 @@
   color: #0a0e18;
   transform: translateY(-10px) scale(1.08);
 }
+.world-tag.room-bad b {
+  background: #ff5577;
+  color: #fff;
+}
+.world-tag.room-good b {
+  background: #3cf0a0;
+}
+.world-tag.room-warn b {
+  background: #ffc23d;
+}
+.world-tag.room-bad,
+.world-tag.room-good,
+.world-tag.room-warn,
+.world-tag.room-plain {
+  font-size: 13px;
+  background: rgba(10, 14, 24, 0.82);
+  color: #f3f5fa;
+  transform: none;
+}

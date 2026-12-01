@@ -3,7 +3,9 @@
  * Text is data: change the words here, the screens update.
  */
 
-export type MissionId = "crash" | "bad-update" | "rush" | "server-down";
+export type K8sMissionId = "crash" | "bad-update" | "rush" | "server-down";
+export type LinuxMissionId = "disk-full" | "service-down" | "permission-denied" | "server-slow";
+export type MissionId = K8sMissionId | LinuxMissionId;
 
 export type QuizQuestion = {
   question: string;
@@ -245,6 +247,7 @@ export const missions: Mission[] = [
   },
 ];
 
-export function getMission(id: string) {
+/** Kubernetes missions only. Use getMission from "./islands" to look up any island's mission. */
+export function getK8sMission(id: string) {
   return missions.find((m) => m.id === id);
 }

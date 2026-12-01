@@ -4,7 +4,8 @@ import { ArrowRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import type { Mission } from "@/content/missions";
+import type { Mission, MissionId } from "@/content/missions";
+import { TerminalGame } from "@/features/terminal/terminal-game";
 import { celebrate } from "@/lib/celebrate";
 import { play } from "@/lib/sound";
 import { useProgress } from "@/store/progress";
@@ -13,7 +14,7 @@ import { AutoscaleGame } from "./games/autoscale";
 import { NodeFailGame } from "./games/node-fail";
 import { RollbackGame } from "./games/rollback";
 import { SelfHealGame } from "./games/self-heal";
-import { SITUATIONS } from "@/content/stories";
+import { situationsFor } from "@/content/islands";
 import { StoryPlayer } from "@/features/story/story-player";
 import { Quiz } from "./quiz";
 import { MissionResult } from "./result";
@@ -21,7 +22,7 @@ import { MissionResult } from "./result";
 const steps = ["brief", "story", "play", "quiz", "done"] as const;
 type Step = (typeof steps)[number];
 
-const games = {
+const games: Partial<Record<MissionId, (p: { onComplete: () => void }) => React.ReactNode>> = {
   crash: SelfHealGame,
   "bad-update": RollbackGame,
   rush: AutoscaleGame,
@@ -30,7 +31,7 @@ const games = {
 
 export function MissionFlow({ mission }: { mission: Mission }) {
   const [step, setStep] = useState<Step>("brief");
-  const situations = SITUATIONS[mission.id];
+  const situations = situationsFor(mission.id);
   const [sit, setSit] = useState(0);
   const situation = situations[sit];
   const [played, setPlayed] = useState(false);
@@ -178,10 +179,10 @@ export function MissionFlow({ mission }: { mission: Mission }) {
 
               <div className="mt-3 rounded-xl bg-[#0e1420] p-4 text-white ring-1 ring-[#ffc23d]/30">
                 <p className="game text-[15px] font-extrabold text-[#ffc23d] uppercase italic">
-                  {sit === 0 ? "It happened for real" : "Why this one is common"}
+                  {situation.real ? "Why this one is common" : "It happened for real"}
                 </p>
                 <p className="mt-1 text-[15px] leading-relaxed text-white/85">
-                  {sit === 0 ? mission.story : situation.real}
+                  {situation.real ?? mission.story}
                 </p>
               </div>
               <div className="flex-1" />
@@ -201,7 +202,11 @@ export function MissionFlow({ mission }: { mission: Mission }) {
               <p className="text-haze mt-2 mb-5 text-[15px]">
                 You saw the captain fix it. Now run it yourself.
               </p>
-              <Game onComplete={markPlayed} />
+              {situation.terminal ? (
+                <TerminalGame key={sit} level={situation.terminal} onComplete={markPlayed} />
+              ) : Game ? (
+                <Game onComplete={markPlayed} />
+              ) : null}
               <div className="min-h-6 flex-1" />
               <PrimaryButton onClick={() => go("quiz")} disabled={!played}>
                 {played ? "Take the 3 questions" : "Finish the goals to continue"}

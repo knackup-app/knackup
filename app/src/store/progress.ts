@@ -2,7 +2,8 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { ANSWER_XP, MISSION_XP, REPLAY_XP, missions, type MissionId } from "@/content/missions";
+import { ISLANDS } from "@/content/islands";
+import { ANSWER_XP, MISSION_XP, REPLAY_XP, type MissionId } from "@/content/missions";
 import { nextStreak } from "@/features/progress/streak";
 
 type MissionRecord = { cleared: boolean; bestScore: number; plays: number };
@@ -125,13 +126,20 @@ export const useProgress = create<ProgressState>()(
 
 export type MissionStatus = "cleared" | "live" | "locked";
 
-/** Missions unlock in order: the first not-cleared one is live, the rest are locked. */
+/**
+ * Missions unlock in order inside each island: the first not-cleared one is live, the rest locked.
+ * Pass one island's missions, or leave it out for every island at once.
+ */
 export function missionStatuses(
   records: ProgressState["records"],
+  list?: { id: MissionId }[],
 ): Record<MissionId, MissionStatus> {
+  if (!list) {
+    return Object.assign({}, ...ISLANDS.map((i) => missionStatuses(records, i.missions)));
+  }
   let liveGiven = false;
   const out = {} as Record<MissionId, MissionStatus>;
-  for (const m of missions) {
+  for (const m of list) {
     if (records[m.id]?.cleared) out[m.id] = "cleared";
     else if (!liveGiven) {
       out[m.id] = "live";

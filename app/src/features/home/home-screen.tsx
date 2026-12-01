@@ -4,7 +4,8 @@ import { ArrowRight, Check, Timer, TrendingUp } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { missions, type MissionId } from "@/content/missions";
+import { getMission, ISLANDS, type IslandId } from "@/content/islands";
+import type { MissionId } from "@/content/missions";
 import { AppShell } from "@/components/layout/bottom-nav";
 import { Coin } from "@/components/layout/hud";
 import { KUBO_TIPS, KuboSays, type Mood } from "@/components/mascot";
@@ -58,9 +59,18 @@ export function HomeScreen() {
     lastChallenge,
   } = useProgress();
   const statuses = missionStatuses(records);
-  const live = missions.find((m) => statuses[m.id] === "live");
+  // Which island is on screen: the one picked, else the first ready one with work left.
+  const [islandPick, setIslandPick] = useState<IslandId | null>(null);
+  const firstOpen =
+    ISLANDS.find((i) => i.ready && i.missions.some((m) => statuses[m.id] !== "cleared")) ??
+    ISLANDS[0];
+  const island = ISLANDS.find((i) => i.id === islandPick) ?? firstOpen;
+  const live = island.missions.find((m) => statuses[m.id] === "live");
   const [picked, setPicked] = useState<MissionId | null>(null);
-  const selectedId = picked ?? live?.id ?? "server-down";
+  const selectedId =
+    picked && island.missions.some((m) => m.id === picked)
+      ? picked
+      : (live?.id ?? island.missions[island.missions.length - 1].id);
   const reduce = useReducedMotion();
   // Dates are read only in the browser (after saved progress loads), never while the server pre-builds the page.
   const playedToday = hydrated && lastPlayed === today();
@@ -81,18 +91,18 @@ export function HomeScreen() {
     return () => cancelAnimationFrame(id);
   }, [hydrated, justCleared, consumeJustCleared, reduce]);
 
-  const doneMission = celebrating ? missions.find((m) => m.id === celebrating) : null;
+  const doneMission = celebrating ? (getMission(celebrating) ?? null) : null;
   let mood: Mood = "happy";
   let line: string;
-  if (!hydrated) line = "Ahoy! Welcome to Harbor Island.";
+  if (!hydrated) line = "Ahoy! Welcome aboard, captain.";
   else if (doneMission) {
     mood = "wow";
     line = live
       ? `${doneMission.district} is fixed! The road to ${live.district} is open.`
       : `${doneMission.district} is fixed! You cleared the whole island!`;
-  } else if (!live) line = "You fixed the whole island! Season 2 sails in with the next video.";
+  } else if (!live) line = `You fixed all of ${island.name}! Sail to the next island.`;
   else if (streak === 0)
-    line = "Ahoy, I'm Kubo! Tap the glowing stop on the map to start your first mission.";
+    line = `Ahoy, I'm Kubo! Start on ${island.name}: tap the glowing stop to begin.`;
   else if (playedToday)
     line = `Nice! Your ${streak}-day streak is safe today. Want the daily challenge too?`;
   else {
@@ -138,7 +148,52 @@ export function HomeScreen() {
             </KuboSays>
           </div>
 
-          <WorldStage statuses={statuses} selected={selectedId} onSelect={(id) => setPicked(id)} />
+          {/* Islands: the recommended path is Linux, then Docker, then Kubernetes */}
+          <div
+            className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1"
+            role="tablist"
+            aria-label="Islands"
+          >
+            {ISLANDS.map((isl, n) => {
+              const done = isl.missions.filter((m) => statuses[m.id] === "cleared").length;
+              const on = isl.id === island.id;
+              return (
+                <button
+                  key={isl.id}
+                  role="tab"
+                  aria-selected={on}
+                  disabled={!isl.ready}
+                  onClick={() => {
+                    play("tap");
+                    setIslandPick(isl.id);
+                    setPicked(null);
+                  }}
+                  className={cn(
+                    "game min-w-[150px] flex-1 snap-start rounded-xl px-3 py-2 text-left ring-1 transition-colors",
+                    on
+                      ? "bg-[#ffc23d] text-[#2a1a00] ring-[#ffc23d]"
+                      : isl.ready
+                        ? "bg-block text-paper ring-line hover:ring-[#ffc23d]/60"
+                        : "bg-block/60 text-haze ring-line",
+                  )}
+                >
+                  <span className="block text-[12px] font-semibold opacity-75">
+                    {n + 1}. {isl.ready ? `${done}/${isl.missions.length} fixed` : "Coming next"}
+                  </span>
+                  <span className="block text-[17px] leading-tight font-extrabold uppercase italic">
+                    {isl.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <WorldStage
+            island={island}
+            statuses={statuses}
+            selected={selectedId}
+            onSelect={(id) => setPicked(id)}
+          />
         </section>
 
         {/* Right column: challenge, week, you vs last week */}

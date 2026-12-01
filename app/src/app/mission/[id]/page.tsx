@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getMission, missions } from "@/content/missions";
+import { allMissions, getMission } from "@/content/islands";
 import { MissionFlow } from "@/features/learn/mission-flow";
 
 export function generateStaticParams() {
-  return missions.map((m) => ({ id: m.id }));
+  return allMissions.map((m) => ({ id: m.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/mission/[id]">) {

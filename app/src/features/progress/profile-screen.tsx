@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { rankFor } from "./rank";
 import { levelFromXp } from "./xp";
 
-const BADGE_COLORS: Record<MissionId, string> = {
+const BADGE_COLORS: Partial<Record<MissionId, string>> = {
   crash: "#0fa47a",
   "bad-update": "#1f6bff",
   rush: "#ff8a1f",
@@ -21,8 +21,8 @@ const BADGE_COLORS: Record<MissionId, string> = {
 
 /** One badge per stop: a coloured shield with an emblem of what was fixed. Grey until earned. */
 function Badge({ id, earned }: { id: MissionId; earned: boolean }) {
-  const main = earned ? BADGE_COLORS[id] : "#b7c2d3";
-  const glyph: Record<MissionId, React.ReactNode> = {
+  const main = earned ? (BADGE_COLORS[id] ?? "#1f6bff") : "#b7c2d3";
+  const glyph: Partial<Record<MissionId, React.ReactNode>> = {
     crash: (
       <path
         d="M22 30a8 8 0 1 1 8 8M30 38l-3-4M30 38l4-3"

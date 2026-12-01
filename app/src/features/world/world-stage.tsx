@@ -6,7 +6,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Coin } from "@/components/layout/hud";
-import { MISSION_XP, missions, type MissionId } from "@/content/missions";
+import type { Island } from "@/content/islands";
+import type { Mission } from "@/content/missions";
+import { MISSION_XP, type MissionId } from "@/content/missions";
 import { play } from "@/lib/sound";
 import { MISSION_COINS, type MissionStatus } from "@/store/progress";
 import { cn } from "@/lib/utils";
@@ -29,10 +31,12 @@ function Loading() {
  * Pick a stop by tapping its light pillar or the list; drag to look around.
  */
 export function WorldStage({
+  island,
   statuses,
   selected,
   onSelect,
 }: {
+  island: Island;
   statuses: Record<MissionId, MissionStatus>;
   selected: MissionId;
   onSelect: (id: MissionId) => void;
@@ -50,8 +54,9 @@ export function WorldStage({
     return () => io.disconnect();
   }, []);
 
-  const m = missions.find((x) => x.id === selected)!;
-  const st = statuses[selected];
+  const missions = island.missions;
+  const m = missions.find((x) => x.id === selected) ?? missions[0];
+  const st = statuses[m.id];
   const live = missions.find((x) => statuses[x.id] === "live");
   const cleared = missions.filter((x) => statuses[x.id] === "cleared").length;
   const pick = (id: MissionId) => {
@@ -62,7 +67,7 @@ export function WorldStage({
   return (
     <section
       className="overflow-hidden rounded-[22px] bg-[#0a0e18] text-white shadow-[var(--lift-shadow)]"
-      aria-label="Harbor Island world"
+      aria-label={`${island.name} world`}
     >
       <div
         ref={wrap}
@@ -70,6 +75,8 @@ export function WorldStage({
         style={{ background: "linear-gradient(#f0a97c, #c98b7d 40%, #0f6a86 62%)" }}
       >
         <HarborWorld
+          island={island.id}
+          stops={missions.map((x) => x.id)}
           statuses={statuses}
           selected={selected}
           onSelect={pick}
@@ -81,10 +88,10 @@ export function WorldStage({
 
         {/* HUD: objective, top left */}
         <div className="pointer-events-none absolute top-3 left-3 rounded-lg bg-[#0a0e18]/70 px-3 py-2 backdrop-blur-sm">
-          <h2 className="game" aria-label="Season 1: Harbor Island">
-            <span className="block text-[13px] font-semibold text-white/70">Season 1</span>
+          <h2 className="game" aria-label={`${island.season}: ${island.name}`}>
+            <span className="block text-[13px] font-semibold text-white/70">{island.season}</span>
             <span className="block text-[22px] leading-none font-extrabold uppercase italic">
-              Harbor Island
+              {island.name}
             </span>
           </h2>
           <div className="mt-1.5 flex items-center gap-2">
@@ -166,7 +173,7 @@ function MissionCard({
   liveName,
   reduce,
 }: {
-  m: (typeof missions)[number];
+  m: Mission;
   st: MissionStatus;
   liveName?: string;
   reduce: boolean;

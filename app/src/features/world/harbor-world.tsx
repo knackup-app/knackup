@@ -6,7 +6,8 @@ import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { missions, type MissionId } from "@/content/missions";
+import { getMission, type IslandId } from "@/content/islands";
+import type { MissionId } from "@/content/missions";
 import type { MissionStatus } from "@/store/progress";
 import { type CaptainCtl } from "./captain-model";
 import { Captain3D } from "./captain-3d";
@@ -19,11 +20,12 @@ import { Captain3D } from "./captain-3d";
 
 type Statuses = Record<MissionId, MissionStatus>;
 
-const STOPS: { id: MissionId; pos: [number, number] }[] = [
-  { id: "crash", pos: [-6, 4] },
-  { id: "bad-update", pos: [4, 3.2] },
-  { id: "rush", pos: [-3, -2] },
-  { id: "server-down", pos: [4.5, -4.5] },
+/** The 4 stop places on the island; each island puts its own missions on them, in order. */
+const STOPS: { pos: [number, number] }[] = [
+  { pos: [-6, 4] },
+  { pos: [4, 3.2] },
+  { pos: [-3, -2] },
+  { pos: [4.5, -4.5] },
 ];
 const LIGHTHOUSE: [number, number] = [8.4, -8.6];
 
@@ -40,12 +42,8 @@ const ROAD: [number, number][] = [
   [7, -6.6],
   LIGHTHOUSE,
 ];
-const STOP_INDEX: Record<MissionId, number> = {
-  crash: 1,
-  "bad-update": 3,
-  rush: 5,
-  "server-down": 7,
-};
+/** Road index of the n-th stop (stops sit at 1, 3, 5, 7). */
+const roadIndex = (n: number) => n * 2 + 1;
 const TOP = 0.55; // height of the grass
 
 const ISLAND: [number, number][] = [
@@ -381,6 +379,103 @@ function NodeYard() {
   );
 }
 
+/* ---------- Linux Isle buildings: the parts of one server ---------- */
+
+/** Cargo Hold (the disk): storage silos. */
+function CargoSilos() {
+  const [x, z] = STOPS[0].pos;
+  return (
+    <group>
+      {[0, 1, 2].map((i) => (
+        <group key={i} position={[x - 2.4 + i * 0.95, TOP, z - 1.3]}>
+          <mesh position-y={0.9} castShadow receiveShadow>
+            <cylinderGeometry args={[0.42, 0.42, 1.8, 16]} />
+            <meshStandardMaterial
+              color={i === 2 ? "#e84a5f" : "#cfd6e4"}
+              roughness={0.5}
+              metalness={0.3}
+            />
+          </mesh>
+          <mesh position-y={1.86}>
+            <coneGeometry args={[0.44, 0.3, 16]} />
+            <meshStandardMaterial color="#8a94a8" />
+          </mesh>
+        </group>
+      ))}
+      <Containers x={x - 2.6} z={z + 1.4} n={6} seed={7} />
+    </group>
+  );
+}
+
+/** Engine Room (services): a power house with a smoking chimney. */
+function EngineHouse({ still }: { still: boolean }) {
+  const [x, z] = STOPS[1].pos;
+  const smoke = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    if (!smoke.current || still) return;
+    smoke.current.children.forEach((c, i) => {
+      const k = (state.clock.elapsedTime * 0.4 + i / 4) % 1;
+      c.position.y = k * 1.6;
+      c.scale.setScalar(0.12 + k * 0.3);
+    });
+  });
+  return (
+    <group position={[x + 1.7, TOP, z - 0.4]}>
+      <Box p={[0, 0.6, 0]} s={[1.8, 1.2, 1.4]} c="#7d4b3a" />
+      <Box p={[0, 1.25, 0]} s={[1.9, 0.12, 1.5]} c="#3a2f2b" />
+      <Box p={[0.5, 1.8, 0.3]} s={[0.3, 1.1, 0.3]} c="#5a3a2e" />
+      {[-0.5, 0, 0.5].map((wx) => (
+        <Box key={wx} p={[wx, 0.6, 0.71]} s={[0.3, 0.3, 0.02]} c="#000" e="#ffcf7a" />
+      ))}
+      <group ref={smoke} position={[0.5, 2.4, 0.3]}>
+        {[0, 1, 2, 3].map((i) => (
+          <mesh key={i}>
+            <sphereGeometry args={[1, 8, 6]} />
+            <meshStandardMaterial color="#9aa0aa" transparent opacity={0.5} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+/** Key Lockers (permissions): a shed with a big padlock. */
+function LockerShed() {
+  const [x, z] = STOPS[2].pos;
+  return (
+    <group position={[x - 1.8, TOP, z - 0.6]}>
+      <Box p={[0, 0.5, 0]} s={[1.6, 1, 1.2]} c="#3b6a4f" />
+      <mesh position={[0, 1.2, 0]} rotation-y={Math.PI / 4} castShadow>
+        <coneGeometry args={[1.2, 0.6, 4]} />
+        <meshStandardMaterial color="#2f4a3a" />
+      </mesh>
+      <Box p={[0, 0.55, 0.62]} s={[0.36, 0.3, 0.06]} c="#e8b84a" />
+      <mesh position={[0, 0.78, 0.62]}>
+        <torusGeometry args={[0.12, 0.035, 8, 16, Math.PI]} />
+        <meshStandardMaterial color="#cfd6e4" metalness={0.8} roughness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Crew Deck (processes): barracks with lit windows. */
+function CrewHall() {
+  const [x, z] = STOPS[3].pos;
+  return (
+    <group position={[x + 1.5, TOP, z]}>
+      {[0, 1].map((i) => (
+        <group key={i} position={[0, 0, -0.6 + i * 1.2]}>
+          <Box p={[0, 0.4, 0]} s={[1.6, 0.8, 0.9]} c="#d9dee8" />
+          <Box p={[0, 0.85, 0]} s={[1.7, 0.1, 1]} c="#f2994a" />
+          {[-0.5, 0, 0.5].map((wx) => (
+            <Box key={wx} p={[wx, 0.45, 0.46]} s={[0.24, 0.2, 0.02]} c="#000" e="#ffcf7a" />
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function Palms() {
   const items = useMemo(() => {
     const rnd = seeded(11);
@@ -547,6 +642,7 @@ function Captain({
 
 function Marker({
   id,
+  slot,
   status,
   selected,
   still,
@@ -554,6 +650,7 @@ function Marker({
   labels,
 }: {
   id: MissionId;
+  slot: number;
   status: MissionStatus;
   selected: boolean;
   still: boolean;
@@ -563,9 +660,9 @@ function Marker({
   const gem = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Mesh>(null);
   const [hover, setHover] = useState(false);
-  const [x, z] = STOPS.find((s) => s.id === id)!.pos;
+  const [x, z] = STOPS[slot].pos;
   const color = COLORS[status];
-  const m = missions.find((mm) => mm.id === id)!;
+  const m = getMission(id)!;
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (gem.current && !still) {
@@ -683,6 +780,8 @@ function CameraRig({ focus, still }: { focus: [number, number]; still: boolean }
 }
 
 export default function HarborWorld({
+  island,
+  stops,
   statuses,
   selected,
   onSelect,
@@ -690,6 +789,8 @@ export default function HarborWorld({
   active,
   labels,
 }: {
+  island: IslandId;
+  stops: MissionId[];
   statuses: Statuses;
   selected: MissionId;
   onSelect: (id: MissionId) => void;
@@ -698,11 +799,11 @@ export default function HarborWorld({
   labels: RefObject<HTMLDivElement | null>;
 }) {
   const curve = useRoadCurve();
-  const liveIdx = STOPS.findIndex((s) => statuses[s.id] === "live");
-  const progress = liveIdx >= 0 ? STOP_INDEX[STOPS[liveIdx].id] / (ROAD.length - 1) : 1;
-  const target =
-    statuses[selected] === "locked" ? progress : STOP_INDEX[selected] / (ROAD.length - 1);
-  const focus = STOPS.find((s) => s.id === selected)!.pos;
+  const liveIdx = stops.findIndex((id) => statuses[id] === "live");
+  const progress = liveIdx >= 0 ? roadIndex(liveIdx) / (ROAD.length - 1) : 1;
+  const selIdx = Math.max(0, stops.indexOf(selected));
+  const target = statuses[selected] === "locked" ? progress : roadIndex(selIdx) / (ROAD.length - 1);
+  const focus = STOPS[selIdx].pos;
 
   return (
     <Canvas
@@ -737,10 +838,21 @@ export default function HarborWorld({
       <Sea still={still} />
       <Island />
       <Road curve={curve} progress={progress} />
-      <PodDocks />
-      <RolloutRow />
-      <RushMarket />
-      <NodeYard />
+      {island === "linux" ? (
+        <>
+          <CargoSilos />
+          <EngineHouse still={still} />
+          <LockerShed />
+          <CrewHall />
+        </>
+      ) : (
+        <>
+          <PodDocks />
+          <RolloutRow />
+          <RushMarket />
+          <NodeYard />
+        </>
+      )}
       <Palms />
       <Lighthouse still={still} />
       <Ship radius={17} speed={still ? 0 : 0.05} phase={0.6} cargo={4} />
@@ -751,12 +863,13 @@ export default function HarborWorld({
         <meshStandardMaterial color="#7e9a8a" />
       </mesh>
       <Captain curve={curve} target={Math.max(0, target - 0.035)} still={still} />
-      {STOPS.map((s) => (
+      {stops.map((id, n) => (
         <Marker
-          key={s.id}
-          id={s.id}
-          status={statuses[s.id]}
-          selected={selected === s.id}
+          key={id}
+          id={id}
+          slot={n}
+          status={statuses[id] ?? "locked"}
+          selected={selected === id}
           still={still}
           onSelect={onSelect}
           labels={labels}
